@@ -29,8 +29,9 @@ CHECK
   Run it after updating bbport or another mod: a merge that is no longer current needs install again.
 
 LIMITS
-  - A Guidance (1) taken on an EARLIER playthrough without the mod leaves no trace in the save: the crow gives it one
-    last time, then the mod remembers it. One taken in the CURRENT playthrough before the mod is remembered.
+  - A Guidance (1) taken on an EARLIER playthrough without the mod is seen only when worn: EQUIP it before you kill
+    the crow and it gives a Great One's Wisdom. Not equipped, the crow gives the rune one last time, then the mod
+    remembers it. One taken in the CURRENT playthrough before the mod is remembered.
   - Patch 1.09 only. The tool refuses any other game files, or files another mod changed where this one works.
 
 NOTES
@@ -70,9 +71,9 @@ VÉRIFIER
   À relancer après une mise à jour de bbport ou d'un autre mod : une fusion périmée demande de réinstaller.
 
 LIMITES
-  - Une rune Soutien (1) obtenue dans un cycle ANTÉRIEUR sans le mod ne laisse aucune trace dans la sauvegarde : le
-    corbeau la redonne une dernière fois, puis le mod s'en souvient. Une rune prise dans le cycle EN COURS avant le
-    mod est retenue.
+  - Une rune Soutien (1) obtenue dans un cycle ANTÉRIEUR sans le mod ne se voit que portée : ÉQUIPE-la avant de tuer
+    le corbeau, il donne une Sagesse du Grand. Non équipée, le corbeau la redonne une dernière fois, puis le mod s'en
+    souvient. Une rune prise dans le cycle EN COURS avant le mod est retenue.
   - Version 1.09 seulement. L'outil refuse d'autres fichiers du jeu, ou des fichiers qu'un autre mod a changés là où
     celui-ci travaille.
 

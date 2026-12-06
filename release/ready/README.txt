@@ -25,8 +25,9 @@ UNINSTALL
   Restart the game. The game's own behaviour comes back; your save stays valid.
 
 LIMITS
-  - A Guidance (1) taken on an EARLIER playthrough without the mod leaves no trace in the save: the crow gives it one
-    last time, then the mod remembers it. One taken in the CURRENT playthrough before the mod is remembered.
+  - A Guidance (1) taken on an EARLIER playthrough without the mod is seen only when worn: EQUIP it before you kill
+    the crow and it gives a Great One's Wisdom. Not equipped, the crow gives the rune one last time, then the mod
+    remembers it. One taken in the CURRENT playthrough before the mod is remembered.
   - It replaces the game's whole param file: it cannot be used with another ready-to-use mod that replaces
     gameparam.parambnd.dcx too (nor with one that replaces m35_00_00_00.emevd.dcx). The last one loaded wins and the
     other's changes are lost. To combine such mods, use the tool instead (bb-guidance-rune-fix, Windows, from GitHub:
@@ -60,9 +61,9 @@ DÉSINSTALLER
   Relance le jeu. Le comportement du jeu revient ; ta sauvegarde reste valide.
 
 LIMITES
-  - Une rune Soutien (1) obtenue dans un cycle ANTÉRIEUR sans le mod ne laisse aucune trace dans la sauvegarde : le
-    corbeau la redonne une dernière fois, puis le mod s'en souvient. Une rune prise dans le cycle EN COURS avant le
-    mod est retenue.
+  - Une rune Soutien (1) obtenue dans un cycle ANTÉRIEUR sans le mod ne se voit que portée : ÉQUIPE-la avant de tuer
+    le corbeau, il donne une Sagesse du Grand. Non équipée, le corbeau la redonne une dernière fois, puis le mod s'en
+    souvient. Une rune prise dans le cycle EN COURS avant le mod est retenue.
   - Il remplace tout le fichier des params du jeu : il ne s'utilise pas avec un autre mod prêt à l'emploi qui remplace
     aussi gameparam.parambnd.dcx (ni avec un qui remplace m35_00_00_00.emevd.dcx). Le dernier chargé gagne et les
     changements de l'autre sont perdus. Pour combiner de tels mods, prends plutôt l'outil (bb-guidance-rune-fix,
