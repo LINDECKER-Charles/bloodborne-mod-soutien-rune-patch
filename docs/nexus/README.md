@@ -1,6 +1,7 @@
 # Publication sur Nexus Mods
 
-Page du mod : brouillon à créer avant la 1.0.0 (voir [État du brouillon](#état-du-brouillon)). Ce fichier garde ce qui
+Page du mod : <https://www.nexusmods.com/bloodborne/mods/867>, brouillon non publié (voir
+[État du brouillon](#état-du-brouillon)). Ce fichier garde ce qui
 est mis dans chaque champ du formulaire, et dit comment les versions suivantes partent d'elles-mêmes. Tout le texte
 destiné aux joueurs est dans ce dossier.
 
@@ -58,13 +59,14 @@ release GitHub, et le workflow `Nexus Mods` (`.github/workflows/nexus.yml`) l'en
 
 ## Créer la page
 
-Formulaire « Add a mod » sur la page du jeu (<https://www.nexusmods.com/bloodborne>) :
+Formulaire « Add a mod » sur la page du jeu (<https://www.nexusmods.com/bloodborne>), rempli le 2026-12-06
+([État du brouillon](#état-du-brouillon)) :
 
 | Champ | Valeur |
 |---|---|
 | Mod name | `Guidance Rune Fix` |
 | Brief overview | contenu de `summary.txt` |
-| Category | *Bug Fixes* si le formulaire la propose pour Bloodborne, sinon *Gameplay* |
+| Category | *Gameplay* : Bloodborne ne propose pas de catégorie *Bug Fixes* (c'est un tag) |
 | Language | English |
 | Version | `1.0.0` |
 | Author | ton pseudo Nexus |
@@ -114,6 +116,9 @@ x = 960) :
 4. `install.png` — les trois façons d'installer : « Ready to use » (Nexus ou GitHub), « With the tool » (GitHub),
    Bloodborne Legendary Run.
 
+*Header* (bandeau en haut de la page, 1300 × 372) : la bande centrale de `cover.png` (y 366 à 915, sur toute la
+largeur), réduite à 1300 × 372, comme le bandeau de la page 861. Non versionné : il se dérive de `cover.png`.
+
 `legendary-run.png` n'entre **pas** dans la galerie : elle illustre la section *My other mods and projects* au bas de
 la description (cliquable vers <https://bloodborne-legendary-run.com/en/download>).
 
@@ -128,17 +133,18 @@ il figure dans `description.bbcode` (section *Source code and credits*).
 
 ## Requirements, permissions, tags
 
-- **Requirements** : aucun déclaré, comme les pages 861 et 864 (le nouveau formulaire ne propose que des fichiers
-  d'autres mods ou des DLC). La description dit bbport ou shadPS4. Le DLC *The Old Hunters* est nécessaire (les
-  Laboratoires en font partie) : le déclarer si le formulaire le propose.
-- **Permissions & credits** (le code est sous MIT) :
-  - upload ailleurs, modification, conversion, réutilisation du code : autorisés avec crédit ;
-  - à préciser dans *Credits* : « Ne pas réuploader le fichier prêt à l'emploi ni les fichiers générés (`.dcx`) : ils
-    contiennent des données de FromSoftware ».
-  - Crédits : communauté du modding FromSoftware (Smithbox, WitchyBND, DarkScript3, Paramdex) ; images © FromSoftware /
-    SIE via bloodborne-wiki.com ; lien vers le dépôt GitHub : Nexus exige les crédits et le lien vers les sources dans
-    la description, c'est déjà le cas.
-- **Tags** : *Bug Fixes* (ou *Fixes*) s'il est proposé, *Gameplay*, *Quality of Life*.
+- **Requirements** : le formulaire les pose **fichier par fichier** (*File-to-file requirements*), donc après l'envoi du
+  fichier. Le DLC *The Old Hunters* est nécessaire (les Laboratoires en font partie) : le déclarer sur le fichier s'il
+  est proposé. La description dit bbport ou shadPS4.
+- **Permissions** : *Third-party content* = *No (all content is mine)* et *Use recommended settings* (re-upload et
+  conversion interdits, modification et réutilisation sur demande), comme la page 861 publiée. Le code reste sous MIT
+  sur GitHub.
+- **Credits** (texte de la 861 adapté) : « FromSoftware modding community: Smithbox, WitchyBND, DarkScript3 and
+  Paramdex map the game's formats. Game screenshots and illustrations (c) FromSoftware / Sony Interactive
+  Entertainment, via bloodborne-wiki.com. Source code (MIT): <dépôt GitHub>. Please do not re-upload the
+  ready-to-use file or the generated .dcx files: they contain FromSoftware data. » La description porte aussi les
+  crédits et le lien vers les sources, comme Nexus l'exige.
+- **Tags** : *Bug Fixes*, *Gameplay*, *Quality of Life*.
 - **Generative AI usage** : champ obligatoire, laissé au mainteneur.
 
 ## Configuration GitHub
@@ -204,4 +210,24 @@ d'Unrestricted summon (m35). La description le dit (sections *Limits* et *Ready 
 
 ## État du brouillon
 
-À remplir à la création du brouillon : URL de la page, champs saisis, galerie, ce qui reste au mainteneur.
+Brouillon créé le 2026-12-06 : <https://www.nexusmods.com/bloodborne/mods/867> (édition :
+<https://www.nexusmods.com/games/bloodborne/mods/867/edit/general>). **Non publié.**
+
+| Onglet | Saisi |
+|---|---|
+| General | nom, `summary.txt`, catégorie *Gameplay*, version `1.0.0`, `description.bbcode` (15 105 caractères ; l'éditeur en compte 15 237 une fois `[*]` normalisé), langue *English*, tags *Bug Fixes*, *Gameplay*, *Quality of Life* |
+| Media | en-tête (bande de `cover.png`) ; galerie `cover.png` (vignette), `banner.png`, `how-it-works.png`, `install.png` |
+| Files | rien : aucun fichier n'existe encore |
+| Requirements | rien : ils se posent sur le fichier |
+| Permissions | *No (all content is mine)*, crédits ci-dessus, *Use recommended settings* |
+
+Reste au mainteneur :
+
+1. *Generative AI usage* (onglet General, obligatoire) : le seul champ requis encore vide de cet onglet.
+2. Une fois la release `v1.0.0` et le fichier prêt à l'emploi construits : *Add file* ([Fichiers](#fichiers)), puis le
+   DLC *The Old Hunters* en prérequis du fichier, puis `release/nexus.json`.
+3. Les points de [Avant de publier](#avant-de-publier), dont les images de la description, qui restent cassées tant
+   que `docs/images/*.png` n'est pas sur `main`.
+4. Prévisualiser (*View mod*), puis *Publish*.
+
+Toute retouche de `summary.txt`, `description.bbcode` ou des images se reporte à la main sur le brouillon.
