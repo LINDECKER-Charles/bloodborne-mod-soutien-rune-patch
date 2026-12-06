@@ -27,7 +27,10 @@ une rune déjà obtenue par de la lucidité : c'est un oubli des développeurs.
   **Savoir de dément** (1500, § 2.4). L'objet est une constante unique (`GameIds.Replacement`), mais on ne le change
   pas sans accord.
 - Lecture de « déjà possédée » [décision] : **déjà obtenue au moins une fois**, et non « présente dans l'inventaire ».
-  C'est la sémantique du jeu (§ 2.4). Elle est aussi la seule vérifiable (§ 2.6).
+  C'est la sémantique du jeu (§ 2.4). La possession, elle, n'est pas testable (§ 2.6).
+- **Rune portée** [décision du 2026-12-06, demande de l'utilisateur] : une rune Soutien (1) **équipée** pendant que le
+  corbeau vit compte comme déjà obtenue. C'est la seule trace qu'un événement peut lire d'une rune prise à un cycle
+  antérieur, avant l'installation du mod (§ 3.5). Elle exige que le joueur la porte.
 
 **Hors périmètre.**
 
@@ -111,7 +114,24 @@ obtenue.
   d'un trésor ou d'une récompense. En attribuer un marquerait ce trésor comme pris : exclu.
 - **Possession d'une gemme** : les tests de possession du jeu (`3:4`, `3:16`) ne portent que sur le type 0 (arme) et
   le type 3 (objet), jamais sur une gemme. Une gemme est une instance générée. « Le joueur possède la rune » n'est donc
-  pas testable de façon fiable : exclu.
+  pas testable de façon fiable : exclu. Relevé complémentaire du 2026-12-06 :
+  - l'énumération 装備タイプ de `event/common.emedf.dcx`, celle du type de `3:4`, `3:16`, `2003:42` et `2003:43`, n'a
+    que quatre valeurs : 0 arme, 1 armure, 2 accessoire, 3 objet ;
+  - dans l'exécutable, la conversion type → catégorie d'objet (table `0x49250e0`, fonction `0x0203a3a0`, appelée par
+    les dialogues) est bornée à 0..3 : un type hors bornes donne la catégorie arme. La catégorie d'une gemme (8 dans
+    `ItemLotParam`, `0x8` dans l'inventaire de la sauvegarde) n'y figure pas ;
+  - le gestionnaire de `3:16` côté événements n'a pas été localisé. La preuve reste indirecte, mais aucune valeur de
+    type documentée ne désigne une gemme.
+- **Rune portée** :
+  - [vérifié] l'effet de Soutien (1) est le SpEffect **141000** (`GemeffectParam` 1141000, `speffectId`). Soutien (2)
+    et (3) ont 141001 et 141002 : 141000 désigne Soutien (1) seule. Aucun autre param ne le cite (balayage des champs
+    d'effet de toutes les tables), aucun EMEVD non plus ;
+  - [vérifié] le jeu attend un SpEffect de rune sur le joueur par `4:5` : événement commun 6815, l. 2 et 6, SpEffect
+    6142 de la rune de la Ligue ;
+  - [déduit] deux dialogues testent 141000 parmi des effets de runes (121000, 131000…) : `t280322` (m28) et `t340508`
+    (m34), fonction ESD 17, lue comme « le personnage porte ce SpEffect » ;
+  - [à vérifier en jeu] que l'effet d'une rune de Caryll ordinaire (`categoryId` 1000041, `sortCategory` 1) soit posé
+    sur le joueur comme celui d'une rune de serment (`categoryId` 0, `sortCategory` 2) n'a pas été observé : R10.
 - **`2003:43` (アイテム直接入手, don direct d'objet)** :
   - arguments : type, id, premier drapeau d'une valeur d'événement, nombre de bits ; la quantité donnée est cette
     valeur ;
@@ -131,6 +151,7 @@ obtenue.
 | Événements seuls | Allumer 53508100 pour couper le butin du moteur | Rejetée : 13500450 se termine et fait disparaître le corbeau au rechargement suivant, sans récompense |
 | Poids des emplacements de lot | Rune avec un drapeau d'emplacement, Sagesse en second emplacement | Rejetée : tirage non déterministe, la Sagesse pourrait tomber au premier cycle |
 | Test de possession | `3:16` sur la gemme | Rejetée (§ 2.6) |
+| Rune portée | `4:5` : SpEffect 141000 sur le joueur pendant que le corbeau vit ⇒ P | **Retenue, en complément de B** (§ 3.2) : seule trace lisible d'une rune prise sans le mod à un cycle antérieur |
 | Numéro de cycle (`3:17`) | NG+ ⇒ Sagesse | Rejetée : un joueur qui n'a pas tué le corbeau en NG perdrait la rune |
 | Lot 1501 existant | `2003:4` sur un lot de trésor | Rejetée : il pose le drapeau d'un trésor du jeu |
 
@@ -164,20 +185,36 @@ si 53508100 allumé :                 ; lot déjà pris ce cycle
     fin
 
 ; 3. Branche choisie AU DÉMARRAGE, sur P (pas d'attente sur P avant ce test)
-si P allumé :                        ; rune déjà obtenue à un cycle précédent
-    attendre la mort de 3500781      ; le moteur ne donne pas le lot (son drapeau P est allumé)
-    2003:43 objet 1501, valeur = P sur 1 bit   ; P allumé ⇒ quantité 1
-    poser 53508100                   ; 13500450 se termine, le corbeau disparaîtra au rechargement
-    fin
-sinon :                              ; premier exemplaire
-    attendre que P s'allume          ; le moteur pose P quand le joueur ramasse la rune
+si P allumé : aller à Sagesse        ; rune déjà obtenue à un cycle précédent
+
+; 4. Premier exemplaire, sauf rune portée
+attendre (P allumé)                  ; le moteur pose P quand le joueur ramasse la rune
+      ou (SpEffect 141000 sur le joueur et 3500781 vivant)   ; Soutien (1) équipée avant la mort
+si P allumé :                        ; ramassage
     poser 53508100
     fin
+poser P                              ; rune portée : déjà obtenue. P allumé avant la mort, le moteur ne donne pas le lot
+
+; 5. Sagesse
+attendre la mort de 3500781          ; le moteur ne donne pas le lot (son drapeau P est allumé)
+2003:43 objet 1501, valeur = P sur 1 bit   ; P allumé ⇒ quantité 1
+poser 53508100                       ; 13500450 se termine, le corbeau disparaîtra au rechargement
+fin
 ```
 
 **Pourquoi la branche se choisit au démarrage.** Si le moteur posait le drapeau de lot à la mort plutôt qu'au
-ramassage, un test fait à la mort lirait P allumé dès le premier cycle, et donnerait rune et Sagesse. P ne change
-pendant la session que par le lot du corbeau. Le pont, lui, finit l'événement. Le test au démarrage est donc exact.
+ramassage, un test fait à la mort lirait P allumé dès le premier cycle, et donnerait rune et Sagesse. Pendant la
+session, P ne change que par le lot du corbeau, ou par l'événement lui-même quand la rune est portée. Le pont, lui,
+finit l'événement. Le test au démarrage est donc exact.
+
+**Pourquoi la rune portée n'est lue que dans l'attente, et que corbeau vivant** (ajout du 2026-12-06).
+
+- *Dans l'attente* : le jeu ne lit l'effet d'une rune que dans une attente (événement commun 6815). Un test immédiat
+  au démarrage, au chargement de la carte, pourrait passer avant que l'équipement ne pose ses effets.
+- *Corbeau vivant* : le moteur décide du butin à la mort, sur le drapeau du lot. P posé avant la mort coupe la rune,
+  comme à un cycle suivant. Une rune équipée **après** la mort ne compte pas : la rune tombée se ramasse, sans Sagesse
+  en plus. Sinon, un joueur qui l'aurait déjà recevrait la rune au sol **et** la Sagesse.
+- L'événement ne bascule donc jamais vers la Sagesse après la mort du corbeau.
 
 **Pourquoi la garde d'hôte d'abord** (écart du 2026-12-06 sur la première rédaction, qui plaçait le pont avant). Le
 pont lit 53508100 et écrit P : chez un client, ce serait lire et écrire dans les drapeaux de sa propre sauvegarde à
@@ -190,6 +227,7 @@ lui.
 | P | 53508100 | Situation | Comportement |
 |---|---|---|---|
 | éteint | éteint | 1er exemplaire | rune au sol (jeu) ; ramassage → P (moteur) → 53508100 (mod) → corbeau absent au rechargement |
+| éteint | éteint | Soutien (1) portée, corbeau vivant (rune prise à un cycle antérieur sans le mod) | P posé (mod) ; mort → pas de rune (moteur), 1 Sagesse du Grand (mod), 53508100 → absent ensuite |
 | éteint | allumé | rune prise ce cycle avant l'installation | pont : P posé ; corbeau absent (jeu) |
 | allumé | éteint | cycle suivant (NG+…) | corbeau présent ; mort → pas de rune (moteur), 1 Sagesse du Grand (mod), 53508100 → absent ensuite |
 | allumé | allumé | déjà traité ce cycle | rien ; corbeau absent |
@@ -249,9 +287,12 @@ Le bloc `721009xx` est plein (§ 2.6) et sa survie au NG+ est inconnue : écart�
 ### 3.5 Sauvegardes existantes
 
 - Le pont (§ 3.2) couvre une rune prise dans le **cycle courant** avant l'installation.
-- Une rune prise dans un **cycle antérieur** sans le mod ne laisse aucune trace dans le jeu. Le corbeau la redonne une
-  dernière fois, puis P est posé. **Limite documentée** (README, TECHNICAL, Nexus) : rien ne permet de la lever de façon
-  fiable (§ 2.6).
+- Une rune prise dans un **cycle antérieur** sans le mod ne laisse dans le jeu qu'une trace lisible : son effet,
+  quand elle est **portée** (§ 2.6, ajout du 2026-12-06).
+  - **Équipée** avant de tuer le corbeau : P est posé, le corbeau donne la Sagesse du Grand.
+  - **Non équipée** : le corbeau la redonne une dernière fois, puis P est posé.
+- **Limite documentée** (README, TECHNICAL, Nexus) : la simple possession n'est pas testable (§ 2.6). Le joueur qui
+  installe le mod en cours de partie doit équiper la rune avant de tuer le corbeau.
 
 ### 3.6 Multijoueur
 
@@ -277,6 +318,7 @@ se séparent pas.
 | Drapeaux | `6730-6739` (P = 6730) | libre [vérifié] ; persistance [à vérifier en jeu] ; à inscrire au registre |
 | Drapeau du jeu écrit | 53508100 (drapeau de lot du corbeau) | écrit seulement quand le jeu l'écrirait : rune prise, ou lot remplacé par la Sagesse |
 | Ligne de param modifiée | `ItemLotParam` 11703510, `getItemFlagId` | seule modification du jeu |
+| SpEffect lu | 141000 (Soutien (1) portée) | lu seulement, dans l'attente du premier exemplaire ; propre à Soutien (1) [vérifié] |
 | Textes | aucun (sauf repli 3.3 a) | — |
 
 `src/GuidanceRuneFix/ModIds.cs` porte ces réservations ; `Events/GameIds.cs` porte les identifiants du jeu.
@@ -290,11 +332,12 @@ se séparent pas.
 |---|---|---|
 | `1003:1` | sauter si drapeau | m34 13401800 l. 34 |
 | `1003:2` | finir si drapeau | m34 13404800 l. 0 |
-| `1003:101`, `1014:x` | saut vers une étiquette sur un drapeau (type 0) | m34 13401800 l. 0 et 8. **Pas** 13500450 l. 0, de type 2 |
+| `1003:101`, `1014:x` | saut vers une étiquette sur un drapeau (type 0) | m34 13401800 l. 0 (drapeau éteint) et 8 ; m32 13200102 l. 0 (drapeau allumé). **Pas** 13500450 l. 0, de type 2 |
 | `4:3` + `1000:2` | garde d'hôte : finir si le joueur n'est pas l'hôte (groupe 15) | événement commun 7100 l. 8-9 ; `4:3` aussi m35 événement 0 l. 1. 201 gardes de cette forme dans le jeu |
-| `4:0` | mort de l'entité | m34 13401800 l. 9 |
-| `3:0` | drapeau dans un groupe | m35 13500450 l. 6 |
-| `0:0` | attendre le groupe | m34 13401800 l. 10 |
+| `4:0` | mort de l'entité ; entité vivante | m34 13401800 l. 9 ; m22 12200131 l. 2 |
+| `4:5` | SpEffect sur le joueur | événement commun 6815 l. 2 (groupe 1) et 6 (groupe −1) |
+| `3:0` | drapeau dans un groupe ; dans un groupe OU | m35 13500450 l. 6 ; événement commun 6815 l. 5 |
+| `0:0` | attendre le groupe ; groupe ET dans un groupe OU ; attendre un groupe OU | m34 13401800 l. 10 ; événement commun 9220 l. 17 ; événement commun 6815 l. 7 |
 | `2003:2` | poser un drapeau | m34 13401800 l. 38 |
 | `2003:43` | don direct | m21 12101021 l. 23 |
 | `1000:3`, `1000:4` | saut, fin | m34 13401800 l. 36, 51 |
@@ -316,7 +359,8 @@ jeu, ou d'un mod qui a changé ces éléments.
    - emplacements 2 à 8 vides ;
    - `getItemFlagId` 53508100.
 2. `NpcParam` 117351 : `itemLotId_1` vaut 11703510, `itemLotId_2..6` valent -1.
-3. `GemGenParam` 104000 : effet 1141000, type 1. C'est bien Soutien (1).
+3. `GemGenParam` 104000 : effet 1141000, type 1. C'est bien Soutien (1). `GemeffectParam` 1141000 : `speffectId`
+   141000, l'effet que l'événement lit (§ 2.6).
 4. `EquipParamGoods` 1501 existe.
 5. m35 :
    - l'événement 0 contient le `2000:0` qui lance 13500450 avec (3500781, 53508100) ;
@@ -333,8 +377,10 @@ jeu, ou d'un mod qui a changé ces éléments.
   - objet donné = 1501 ;
   - quantité lue sur P, 1 bit ;
   - branche choisie avant toute attente ;
-  - chaque branche se termine ;
-  - rest = 1.
+  - rune portée lue dans le même groupe ET que « corbeau vivant », et seulement dans l'attente du premier exemplaire ;
+  - chaque chemin se termine ;
+  - rest = 1 ;
+  - déroulé simulé de chaque état du § 3.2, rune portée ou non, équipée avant ou après la mort.
 - `PackageBuilderTests` :
   - `bbmod.json` : standard 1, id, version, `reserves` (`events` 13509990-13509999, `eventFlags` 6730-6739) ;
   - exactement deux modifications : le `param` du § 3.2 et le fragment `emevd` m35 (événement 0 = une ligne).
@@ -366,6 +412,7 @@ aujourd'hui que le bloc `72100000+` : l'étendre au bloc global, ou s'en tenir �
 | R7 | Co-op, en client chez un autre joueur | Rien pour le client, comme dans le jeu. P du client reste éteint |
 | R8 | **P allumé, passage en NG+** | P toujours allumé en NG+, puis R4 |
 | R9 | Ludwig | Rune Soutien (2) ou Savoir de dément : inchangé |
+| R10 | **P éteint, Soutien (1) équipée** (obtenue à un cycle antérieur sans le mod), corbeau vivant | Comme R4 : aucune rune ne tombe, +1 Sagesse du Grand. P allumé. Variante : rune équipée seulement **après** la mort, avant le ramassage → la rune se ramasse, pas de Sagesse. **Si la rune tombe malgré la rune portée** : l'effet n'est pas posé sur le joueur, ou pas lu ; remonter à l'utilisateur |
 
 - **Sonde de test** (non livrée) : un paquet bbmod temporaire qui pose P au chargement de m35. Il permet de jouer R4
   sans attendre un NG+. R8 exige un vrai passage en NG+ : demander à l'utilisateur une copie de sauvegarde d'avant le
@@ -459,10 +506,10 @@ de `main` et ne verrait pas des fichiers non commités.
    - R3, R4 et R8 décident entre B et A ;
    - R4 décide du don de la Sagesse (§ 3.3).
 
-   S'arrêter et **demander** à chaque point de décision : § 3.3, et l'échec de R3, R4 ou R8. Ne pas construire la
+   S'arrêter et **demander** à chaque point de décision : § 3.3, et l'échec de R3, R4, R8 ou R10. Ne pas construire la
    suite sur un design non confirmé.
 4. **`GameCheck`, CLI complète et fusion** : `install`, `status`, `uninstall` pour bbport et shadPS4 ; tests sur le
-   dump. Puis le reste de la recette (R1 à R9).
+   dump. Puis le reste de la recette (R1 à R10).
 5. **Docs** : README (EN et FR), TECHNICAL (EN et FR) avec une section « Vérifié en jeu » qui ne liste que ce que
    l'utilisateur a vu, CHANGELOG, CONTRIBUTING, SECURITY.
 6. **Release** : comme Madaras. `<Version>` et sa section CHANGELOG arrivent sur `main`, la CI publie la release
@@ -472,7 +519,7 @@ de `main` et ne verrait pas des fichiers non commités.
 **Définition de fini** :
 
 - build et tests verts (warnings = erreurs), sans dump comme avec ;
-- recette R1 à R9 passée sous bbport, R1 et R4 au moins sous shadPS4 ;
+- recette R1 à R10 passée sous bbport, R1 et R4 au moins sous shadPS4 ;
 - docs à jour ;
 - réservations inscrites au registre (worktree) ;
 - journal kb à jour ;
@@ -544,3 +591,4 @@ ci-dessous.
 | 3 | `2003:43` notifie-t-il le don ? (§ 3.3) | utilisateur, si silencieux | après R4 |
 | 4 | Sagesse du Grand (choix utilisateur) ou Savoir de dément (convention du jeu pour Ludwig) | utilisateur, déjà tranché : Sagesse | — |
 | 5 | Pousser les réservations du registre (sous-module) | utilisateur | à la release |
+| 6 | L'effet d'une rune de Caryll portée est-il posé sur le joueur, et lu par `4:5` ? (R10) | recette ; sinon utilisateur (retrait de la rune portée, ou limite § 3.5 seule) | avant la 1.0.0 |
