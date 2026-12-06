@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Le balcon des Laboratoires, sous les arcs-boutants : le ciel au centre, derrière le corbeau. */
+  .scene { background-image: url("captures/areas/research-hall-balcony.png"); background-position: center 46%; filter: saturate(0.55) sepia(0.12) brightness(0.95); }
+  .shade {
+    background:
+      linear-gradient(180deg, rgba(12, 14, 15, 0.94) 0%, rgba(12, 14, 15, 0.6) 27%, rgba(12, 14, 15, 0.3) 46%),
+      linear-gradient(0deg, rgba(12, 14, 15, 0.92) 0%, rgba(12, 14, 15, 0) 40%),
+      radial-gradient(ellipse 1100px 460px at 50% 64%, rgba(12, 14, 15, 0.6), transparent 70%);
+  }
+
+  .head { position: absolute; left: 0; right: 0; top: 86px; display: flex; flex-direction: column; align-items: center; }
+  .head .title { margin-top: 12px; font-size: 116px; }
+  .head .divider { margin-top: 6px; }
+
+  /* Le corbeau au centre exact (x = 960) : Nexus recadre la vignette au centre. La rune à gauche, la Sagesse à droite. */
+  .group { position: absolute; display: flex; flex-direction: column; align-items: center; }
+  .group h2 { margin-top: 24px; font-family: var(--display); font-weight: 500; font-size: 30px; letter-spacing: 0.16em; text-transform: uppercase; text-shadow: 0 2px 16px #000; white-space: nowrap; }
+  .group p { margin-top: 8px; font-size: 25px; font-weight: 300; letter-spacing: 0.04em; color: var(--parchment); text-shadow: 0 2px 12px #000; white-space: nowrap; }
+
+  .crow { left: 960px; top: 432px; transform: translateX(-50%); }
+  .crow .slot { width: 330px; height: 330px; border-color: rgba(201, 162, 94, 0.95);
+    background: #050606 url("captures/crow/carrion-crow-flight.png") -292px -4px / 860px auto no-repeat;
+    filter: saturate(0.75) brightness(1.05);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85), 0 0 90px rgba(201, 162, 94, 0.45), var(--shadow-deep); }
+  .crow h2 { font-size: 34px; color: var(--bone); }
+
+  .rune { left: 400px; top: 520px; transform: translateX(-50%); }
+  .wisdom { left: 1520px; top: 520px; transform: translateX(-50%); }
+  .rune .slot, .wisdom .slot { width: 190px; height: 190px; padding: 12px; border-color: rgba(201, 162, 94, 0.75);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 40px rgba(201, 162, 94, 0.3), var(--shadow-panel); }
+  /* L'icône de rang 1 est terne en jeu : on la relève à peine pour qu'elle se lise sur la vignette. */
+  .rune .slot img { filter: brightness(1.45) contrast(1.15); }
+
+  .arrows { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <header class="head">
+      <div class="eyebrow">bbport &nbsp;&middot;&nbsp; shadPS4</div>
+      <h1 class="title">Guidance <em>Rune Fix</em></h1>
+      <div class="divider"></div>
+    </header>
+
+    <svg class="arrows" viewBox="0 0 1920 1080">
+      <defs>
+        <marker id="head" viewBox="0 0 20 20" refX="10" refY="10" markerWidth="4" markerHeight="4" orient="auto">
+          <path d="M0,0 L20,10 L0,20 L5,10 z" fill="#ffb45c"/>
+        </marker>
+        <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+          <feGaussianBlur stdDeviation="7" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path d="M744,610 C680,585 600,585 530,615" fill="none" stroke="#d9822b" stroke-width="11" stroke-linecap="round" marker-end="url(#head)" filter="url(#glow)"/>
+      <path d="M1176,610 C1240,585 1320,585 1390,615" fill="none" stroke="#d9822b" stroke-width="11" stroke-linecap="round" marker-end="url(#head)" filter="url(#glow)"/>
+    </svg>
+
+    <div class="group rune">
+      <div class="slot"><img src="captures/items/guidance.png" alt=""></div>
+      <h2>Guidance (1)</h2>
+      <p>once per save</p>
+    </div>
+
+    <div class="group crow">
+      <div class="slot"></div>
+      <h2>Carrion Crow</h2>
+      <p>Research Hall</p>
+    </div>
+
+    <div class="group wisdom">
+      <div class="slot"><img src="captures/items/great-ones-wisdom.png" alt=""></div>
+      <h2>Great One's Wisdom</h2>
+      <p>in New Game+</p>
+    </div>
+  </div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banner</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Un Corbeau charognard en vol au-dessus d'un chasseur, décalé à droite : la gauche reste au titre. */
+  .scene { left: 520px; right: -200px; background-image: url("captures/crow/carrion-crow-flight.png"); background-position: 40% 20%; filter: saturate(0.6) sepia(0.1) brightness(0.85) contrast(1.05); }
+  .shade {
+    background:
+      linear-gradient(90deg, rgba(12, 14, 15, 0.97) 0%, rgba(12, 14, 15, 0.9) 34%, rgba(12, 14, 15, 0.35) 58%, rgba(12, 14, 15, 0.05) 80%),
+      linear-gradient(0deg, rgba(12, 14, 15, 0.82) 0%, rgba(12, 14, 15, 0) 32%);
+  }
+
+  .copy { position: absolute; left: 150px; top: 0; bottom: 0; width: 1060px; display: flex; flex-direction: column; justify-content: center; }
+  .copy .title { margin-top: 22px; font-size: 140px; line-height: 1; }
+  .copy .promise { margin-top: 34px; max-width: 900px; font-size: 38px; font-weight: 300; line-height: 1.3; color: var(--parchment); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9); }
+  .copy .promise em { font-style: normal; font-weight: 400; color: var(--bone); }
+  .copy .divider { margin: 30px 0 0 -18px; width: 380px; }
+
+  /* Ce que donne le corbeau : la rune une fois, puis la Sagesse du Grand. */
+  .items { margin-top: 26px; display: flex; align-items: center; gap: 30px; }
+  .item { display: flex; align-items: center; gap: 22px; }
+  .item .slot { flex: none; width: 124px; height: 124px; padding: 8px; border-color: rgba(201, 162, 94, 0.9);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 46px rgba(201, 162, 94, 0.35), var(--shadow-panel); }
+  .item.rune .slot img { filter: brightness(1.45) contrast(1.15); }
+  .item h3 { font-family: var(--display); font-weight: 500; font-size: 36px; line-height: 1.1; white-space: nowrap; }
+  .item p { margin-top: 6px; font-size: 25px; font-weight: 300; color: var(--parchment); white-space: nowrap; }
+  .then { font-size: 40px; color: var(--ember-glow); text-shadow: 0 0 18px rgba(217, 130, 43, 0.6); }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="copy">
+      <div class="eyebrow">bbport &nbsp;&middot;&nbsp; shadPS4 &nbsp;&middot;&nbsp; patch 1.09</div>
+      <h1 class="title">Guidance<br><em>Rune Fix</em></h1>
+      <p class="promise">The Research Hall's Carrion Crow gives<br>Guidance once per save,<br><em>then a Great One's Wisdom in New Game+</em></p>
+      <div class="divider"></div>
+      <div class="items">
+        <div class="item rune">
+          <div class="slot"><img src="captures/items/guidance.png" alt=""></div>
+          <div>
+            <h3>Guidance (1)</h3>
+            <p>the first time</p>
+          </div>
+        </div>
+        <span class="then">&rarr;</span>
+        <div class="item">
+          <div class="slot"><img src="captures/items/great-ones-wisdom.png" alt=""></div>
+          <div>
+            <h3>Great One's Wisdom</h3>
+            <p>insight, not a duplicate</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</body>
+</html>
