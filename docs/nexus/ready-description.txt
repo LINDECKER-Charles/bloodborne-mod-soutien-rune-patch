@@ -1,0 +1,1 @@
+The mod already built for Bloodborne PS4 patch 1.09: the Research Hall's event file and the game's param file, which go together, no executable. bbport: extract into its mods folder. shadPS4: copy dvdroot_ps4 into <game>-mods. To combine, use the tool.

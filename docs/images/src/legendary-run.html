@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloodborne Legendary Run</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* The Grand Cathedral seen from the Great Bridge, pushed back behind the app. */
+  .scene { background-image: url("captures/grand-cathedral.png"); background-position: center 30%; filter: saturate(0.5) sepia(0.14) brightness(0.6) contrast(1.06) blur(2px); transform: scale(1.04); }
+  .shade {
+    background:
+      linear-gradient(90deg, rgba(12, 14, 15, 0.94) 0%, rgba(12, 14, 15, 0.8) 30%, rgba(12, 14, 15, 0.3) 58%, rgba(12, 14, 15, 0.42) 100%),
+      linear-gradient(0deg, rgba(12, 14, 15, 0.85) 0%, rgba(12, 14, 15, 0) 36%),
+      radial-gradient(ellipse 760px 520px at 1300px 500px, rgba(217, 130, 43, 0.12), transparent 100%);
+  }
+
+  .copy { position: absolute; left: 150px; top: 0; bottom: 0; width: 620px; display: flex; flex-direction: column; justify-content: center; }
+  /* The logo masked by its own luminance: its black ground melts into the night. */
+  .copy .logo { width: 176px; height: 176px; margin-left: -18px; -webkit-mask: url("../blr-logo.png") center / contain no-repeat; mask: url("../blr-logo.png") center / contain no-repeat luminance; filter: brightness(1.6); }
+  .copy .eyebrow { margin-top: 26px; }
+  .copy .title { margin-top: 16px; font-size: 118px; line-height: 0.98; }
+  .copy .divider { margin: 30px 0 0 -18px; width: 360px; }
+  .copy .platforms { margin-top: 26px; font-size: 22px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ash); }
+
+  /* The desktop app, then its fixed display, which lives over the game: a strip of the game sits behind it. */
+  .window { position: absolute; left: 806px; top: 186px; width: 960px; border: 1px solid var(--hairline-strong); box-shadow: var(--shadow-deep), var(--edge-engraved); }
+  .window img { display: block; width: 100%; }
+  .hud { position: absolute; left: 706px; top: 632px; width: 430px; height: 348px; overflow: hidden; border: 1px solid var(--hairline-strong); box-shadow: var(--shadow-deep), var(--edge-engraved); }
+  .hud::before { content: ""; position: absolute; inset: -20px; background: url("captures/grand-cathedral.png") 62% 70% / 1100px auto no-repeat; filter: saturate(0.6) sepia(0.12) brightness(0.42) blur(1px); }
+  .hud img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <div class="copy">
+      <img class="logo" src="../blr-logo.png" alt="">
+      <div class="eyebrow">Bloodborne</div>
+      <h1 class="title">Legendary<br><em>Run</em></h1>
+      <div class="divider"></div>
+      <div class="platforms">Windows &nbsp;&middot;&nbsp; Android &nbsp;&middot;&nbsp; Web</div>
+    </div>
+    <div class="window"><img src="captures/blr/desktop.jpg" alt=""></div>
+    <div class="hud"><img src="captures/blr/hud.webp" alt=""></div>
+  </div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</body>
+</html>

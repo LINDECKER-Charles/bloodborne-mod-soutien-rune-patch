@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .scene { background-image: url("captures/areas/research-hall-stairs.png"); filter: saturate(0.45) sepia(0.12) brightness(0.6) blur(3px); transform: scale(1.03); }
+  .shade { background: linear-gradient(180deg, rgba(12, 14, 15, 0.86), rgba(12, 14, 15, 0.6) 45%, rgba(12, 14, 15, 0.9)); }
+
+  .plate-head { top: 74px; }
+  .plate-head .title { font-size: 80px; }
+
+  /* Trois colonnes : le premier cycle, puis la NG+ sans le mod et avec. */
+  .columns { position: absolute; left: 150px; right: 150px; top: 262px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+  .band-head { display: flex; align-items: center; gap: 22px; height: 34px; }
+  .band-head .eyebrow { white-space: nowrap; }
+  .band-head .rule { flex: 1; height: 1px; background: var(--hairline-strong); }
+  .ng { grid-column: 1; }
+  .ngplus { grid-column: 2 / span 2; }
+
+  .cards { grid-column: 1 / -1; margin-top: 14px; display: grid; grid-template-columns: subgrid; }
+  .cards .panel { display: flex; flex-direction: column; height: 560px; overflow: hidden; }
+  .label { padding: 18px 26px 0; font-size: 19px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ash); }
+  .label.bad { color: #c25050; }
+  .label.good { color: var(--gold-sheen); }
+
+  /* Objet du jeu sur un puits sombre, comme dans les menus. */
+  .well { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 26px;
+    background: radial-gradient(ellipse at 50% 48%, #241d19, #070808 70%); }
+  .well .slot { position: relative; z-index: 1; width: 190px; height: 190px; padding: 9px; border-color: rgba(201, 162, 94, 0.85);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 46px rgba(201, 162, 94, 0.38), var(--shadow-panel); }
+  .well .slot.rune img { filter: brightness(1.45) contrast(1.15); }
+
+  /* La rune en double : deux exemplaires, le second barré du rouge du jeu. */
+  .well.twice .slot { width: 160px; height: 160px; }
+  .well.twice .slot.again { border-color: rgba(184, 20, 20, 0.85); box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 46px rgba(138, 3, 3, 0.55), var(--shadow-panel); }
+  .stamp { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 2; text-align: center;
+    font-family: var(--display); font-size: 30px; letter-spacing: 0.16em; text-transform: uppercase; color: #b81414;
+    text-shadow: 0 0 22px rgba(138, 3, 3, 0.9), 0 2px 10px #000; }
+
+  .well.gain .slot { width: 210px; height: 210px; border-color: rgba(201, 162, 94, 1);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 80px rgba(201, 162, 94, 0.5), var(--shadow-deep); }
+
+  .text { flex: none; height: 150px; padding: 18px 26px 0; }
+  .text h4 { font-family: var(--display); font-weight: 500; font-size: 34px; line-height: 1.15; }
+  .text p { margin-top: 8px; font-size: 25px; font-weight: 300; line-height: 1.28; color: var(--parchment); }
+
+  .foot { position: absolute; left: 150px; right: 150px; bottom: 92px; text-align: center; font-size: 24px; font-weight: 300; color: var(--parchment); }
+  .foot em { font-style: normal; color: var(--bone); }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <header class="plate-head">
+      <div class="eyebrow">The Carrion Crow of the Research Hall</div>
+      <h1 class="title">How it <em>works</em></h1>
+    </header>
+
+    <section class="columns">
+      <div class="band-head ng"><span class="eyebrow">First playthrough</span><span class="rule"></span></div>
+      <div class="band-head ngplus"><span class="eyebrow">New Game+ and after</span><span class="rule"></span></div>
+
+      <div class="cards">
+        <div class="panel">
+          <div class="label">Game and mod alike</div>
+          <div class="well"><div class="slot rune"><img src="captures/items/guidance.png" alt=""></div></div>
+          <div class="text">
+            <h4>Guidance (1)</h4>
+            <p>The crow gives the rune, as in the game</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="label bad">Without the mod</div>
+          <div class="well twice">
+            <div class="slot rune"><img src="captures/items/guidance.png" alt=""></div>
+            <div class="slot rune again"><img src="captures/items/guidance.png" alt=""></div>
+            <div class="stamp">Duplicate</div>
+          </div>
+          <div class="text">
+            <h4>Guidance (1), again</h4>
+            <p>In every New Game+, owned or not</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="label good">With the mod</div>
+          <div class="well gain"><div class="slot"><img src="captures/items/great-ones-wisdom.png" alt=""></div></div>
+          <div class="text">
+            <h4>A Great One's Wisdom</h4>
+            <p>Insight instead of a duplicate rune</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">The game already does this for Ludwig's Guidance (2): <em>once you have it, he gives a Madman's Knowledge instead.</em></p>
+  </div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</body>
+</html>
