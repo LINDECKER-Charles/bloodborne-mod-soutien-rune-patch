@@ -1,6 +1,6 @@
 # Spec technique — Guidance Rune Fix (correctif de la rune Soutien)
 
-Statut : **spec posée le 2026-12-06, code à écrire.** Destinataires : l'agent de développement (§ 10.1) et l'agent
+Statut : **spec posée le 2026-12-06, code écrit le 2026-12-06, recette en jeu (§ 8) à jouer.** Destinataires : l'agent de développement (§ 10.1) et l'agent
 visuels / Nexus (§ 10.2). Jeu cible : Bloodborne CUSA03173, patch 1.09 (DLC The Old Hunters inclus), bbport et
 shadPS4.
 
@@ -54,9 +54,8 @@ une rune déjà obtenue par de la lucidité : c'est un oubli des développeurs.
 
 - **PNJ** : NpcParam **117351** (nom 117000, âmes 653). Seul `itemLotId_1` vaut **11703510**, les autres `-1`.
   - Le corbeau ordinaire est 117350, avec le lot 11703500.
-  - 117351 n'apparaît qu'une fois dans les MSB, dans `m35_00_00_00` (Laboratoires), à côté de l'entité **3500781**.
-    C'est un comptage d'octets : la lecture du MSB doit confirmer que c'est le `npcParamId` de cette partie (§ 10.1,
-    étape 0).
+  - 117351 est le `npcParamId` d'une seule partie de tous les MSB : `c1170_0001` de `m35_00_00_00` (Laboratoires),
+    entité **3500781** (lecture des parties, § 10.1, étape 0).
 - **Lot 11703510**, unique emplacement :
   - gemme 104000, catégorie 8 ;
   - `lotItemBasePoint01` = 1000, `lotItemNum01` = 1 ;
@@ -156,13 +155,13 @@ obtenue.
 **Événement 13509990.** Pseudo-code, chaque instruction copiée d'une instruction du jeu (§ 5) :
 
 ```
-; 1. Pont (sauvegardes d'avant le mod)
+; 1. Hôte seul
+4:3 + 1000:2, garde d'hôte du jeu    ; un client ne lit ni n'écrit rien, pas même le pont
+
+; 2. Pont (sauvegardes d'avant le mod)
 si 53508100 allumé :                 ; lot déjà pris ce cycle
     poser P                          ; la mémoire rattrape la rune prise sans le mod
     fin
-
-; 2. Hôte seul
-garde multijoueur de 13500450        ; un client ne fait rien, comme dans le jeu
 
 ; 3. Branche choisie AU DÉMARRAGE, sur P (pas d'attente sur P avant ce test)
 si P allumé :                        ; rune déjà obtenue à un cycle précédent
@@ -179,6 +178,12 @@ sinon :                              ; premier exemplaire
 **Pourquoi la branche se choisit au démarrage.** Si le moteur posait le drapeau de lot à la mort plutôt qu'au
 ramassage, un test fait à la mort lirait P allumé dès le premier cycle, et donnerait rune et Sagesse. P ne change
 pendant la session que par le lot du corbeau. Le pont, lui, finit l'événement. Le test au démarrage est donc exact.
+
+**Pourquoi la garde d'hôte d'abord** (écart du 2026-12-06 sur la première rédaction, qui plaçait le pont avant). Le
+pont lit 53508100 et écrit P : chez un client, ce serait lire et écrire dans les drapeaux de sa propre sauvegarde à
+partir de l'état d'un monde qui n'est pas le sien. La garde en tête garantit qu'un client ne touche à rien. Un hôte
+qui n'est jamais passé que comme client garde P éteint, ce qui est le cas « rune jamais obtenue » : il la recevra chez
+lui.
 
 **Table d'états**
 
@@ -228,10 +233,13 @@ P doit remplir quatre conditions :
   - champs `*flag*` des 65 tables de param ;
   - empilements `0x82` + entier dans tous les ESD de `script/talk`.
 - Autres dizaines libres : 6820, 6830 … 6880, 6920 … 6990.
-- **Non couvert**, à faire à l'étape 0 :
-  - les **MSB** : un comptage brut de petits entiers n'est que du bruit (14 607 occurrences de 6730-6739 et
-    6820-6829). Il faut lire les champs drapeau des parties et des événements de carte (ObjAct, trésors…) ;
-  - l'exécutable : risque résiduel.
+- **MSB** [vérifié le 2026-12-06, étape 0] : les 2 709 MSB (cartes principales, DLC et donjons calice) lus entrée par
+  entrée, int32 alignés. Aucune valeur de `6730-6739` dans les 24 cartes principales et DLC. Dans les donjons calice,
+  290 valeurs, aucune dans un champ drapeau : index de région (+0xC) et index de partie dans son type (+0x18) pour
+  250, masques de groupes d'affichage (+0x58) pour 4, un champ de type d'objet (+0x8 du bloc de type) partagé à 6736
+  par 36 objets d'une même carte. 6730 n'apparaît que comme index. La seule partie de `npcParamId` 117351 est
+  `c1170_0001` de m35, entité 3500781.
+- **Non couvert** : l'exécutable, risque résiduel.
 
 Le bloc `721009xx` est plein (§ 2.6) et sa survie au NG+ est inconnue : écarté.
 
@@ -246,7 +254,7 @@ Le bloc `721009xx` est plein (§ 2.6) et sa survie au NG+ est inconnue : écart�
 
 ### 3.6 Multijoueur
 
-- Garde d'hôte identique à 13500450 : un client n'exécute rien.
+- Garde d'hôte du jeu (`4:3` + `1000:2`, § 5), en tête de l'événement : un client n'exécute rien, pas même le pont.
 - Le butin d'un ennemi revient à l'hôte, comme dans le jeu.
 
 ### 3.7 Dégradation : un fichier du mod perdu ou écrasé
@@ -282,7 +290,7 @@ se séparent pas.
 | `1003:1` | sauter si drapeau | m34 13401800 l. 34 |
 | `1003:2` | finir si drapeau | m34 13404800 l. 0 |
 | `1003:101`, `1014:x` | saut vers une étiquette sur un drapeau (type 0) | m34 13401800 l. 0 et 8. **Pas** 13500450 l. 0, de type 2 |
-| `4:3` + `1003:5` / `1000:1` | garde d'hôte **[déduit]** | m35 13500450 l. 4-5, ou événement 0 de m35 l. 1-2 |
+| `4:3` + `1000:2` | garde d'hôte : finir si le joueur n'est pas l'hôte (groupe 15) | événement commun 7100 l. 8-9 ; `4:3` aussi m35 événement 0 l. 1. 201 gardes de cette forme dans le jeu |
 | `4:0` | mort de l'entité | m34 13401800 l. 9 |
 | `3:0` | drapeau dans un groupe | m35 13500450 l. 6 |
 | `0:0` | attendre le groupe | m34 13401800 l. 10 |
@@ -291,8 +299,10 @@ se séparent pas.
 | `1000:3`, `1000:4` | saut, fin | m34 13401800 l. 36, 51 |
 | `2000:0` | lancement | m35 événement 0 l. 209 |
 
-- **Garde d'hôte** : `1003:5` saute une ligne ; il ne termine pas l'événement. Décoder la garde du jeu avant de la
-  copier, et vérifier en R7 qu'un client ne reçoit rien.
+- **Garde d'hôte** [vérifié] : dans 13500450, `4:3` (l. 4) met « le joueur est l'hôte » dans le groupe 1, que
+  l'attente de la l. 7 exige, et `1003:5` (l. 5) saute le test du drapeau selon l'état multijoueur : un client y attend
+  sans fin, l'événement ne se termine pas. Le mod prend la forme dominante du jeu, `4:3` + `1000:2` (fin immédiate
+  hors hôte), et vérifie en R7 qu'un client ne reçoit rien.
 - Invariant : l'événement n'écrit **que** P et 53508100, et ne donne **que** l'objet 1501 (`CrowEventTests`).
 
 ## 6. `GameCheck` : refus d'écrire si le jeu diffère
@@ -352,7 +362,7 @@ aujourd'hui que le bloc `72100000+` : l'étendre au bloc global, ou s'en tenir �
 | R4 | **P allumé**, corbeau vivant | Aucune rune ne tombe. +1 Sagesse du Grand, notification affichée, lucidité inchangée tant que l'objet n'est pas utilisé. Corbeau absent après un repos ; présent si on recharge avant de le tuer |
 | R5 | Sauvegarde sans le mod, corbeau déjà tué ce cycle | Après installation et passage aux Laboratoires, P est allumé (pont) |
 | R6 | Désinstallation | Comportement du jeu rétabli, sauvegarde valide, P reste allumé (sans effet) |
-| R7 | Co-op, en client chez un autre joueur | Rien pour le client, comme dans le jeu |
+| R7 | Co-op, en client chez un autre joueur | Rien pour le client, comme dans le jeu. P du client reste éteint |
 | R8 | **P allumé, passage en NG+** | P toujours allumé en NG+, puis R4 |
 | R9 | Ludwig | Rune Soutien (2) ou Savoir de dément : inchangé |
 

@@ -9,8 +9,9 @@ Mod Bloodborne (PS4 1.09, bbport en ligne et shadPS4).
 - **Livraison** : standard bbmod, paquet `guidance-rune-fix` fusionné dans `zz-bbmod`, généré par un outil C#
   (`bb-guidance-rune-fix`) depuis les fichiers que le jeu charge.
 
-**État : spec posée, code à écrire.** La référence est `docs/SPEC.md` : faits, conception, identifiants, tests,
-recette, structure, workflow. La modifier avant de dévier.
+**État : code, tests, CI et docs posés ; recette en jeu (R1-R9, `docs/SPEC.md` § 8) à jouer avant la 1.0.0.** La
+référence est `docs/SPEC.md` : faits, conception, identifiants, tests, recette, structure, workflow. La modifier avant
+de dévier. Ne pas fusionner sur `main` avant la recette : `<Version>1.0.0</Version>` y publie la release.
 
 ## Invariants
 
