@@ -41,10 +41,14 @@ body:
       description: The step of [Checked in game](https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/blob/main/docs/TECHNICAL.md#checked-in-game-seen-by-the-player) that no longer holds for you, if any. None for an issue with the tool itself.
       options:
         - 1. First kill of the crow (Guidance drops)
-        - 2. Later playthrough (Great One's Wisdom instead)
-        - 3. Save from before the mod
-        - 4. Co-op, as a client
-        - 5. Uninstall
+        - 2. Rest or reload before the kill
+        - 3. Kill without picking up, then rest
+        - 4. Later playthrough (Great One's Wisdom instead)
+        - 5. Save from before the mod
+        - 6. Uninstall
+        - 7. Co-op, as a client
+        - 8. New Game+
+        - 9. Ludwig
   - type: textarea
     id: what
     attributes:
