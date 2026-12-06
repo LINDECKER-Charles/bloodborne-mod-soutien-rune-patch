@@ -235,10 +235,11 @@ P doit remplir quatre conditions :
 - Autres dizaines libres : 6820, 6830 … 6880, 6920 … 6990.
 - **MSB** [vérifié le 2026-12-06, étape 0] : les 2 709 MSB (cartes principales, DLC et donjons calice) lus entrée par
   entrée, int32 alignés. Aucune valeur de `6730-6739` dans les 24 cartes principales et DLC. Dans les donjons calice,
-  290 valeurs, aucune dans un champ drapeau : index de région (+0xC) et index de partie dans son type (+0x18) pour
-  250, masques de groupes d'affichage (+0x58) pour 4, un champ de type d'objet (+0x8 du bloc de type) partagé à 6736
-  par 36 objets d'une même carte. 6730 n'apparaît que comme index. La seule partie de `npcParamId` 117351 est
-  `c1170_0001` de m35, entité 3500781.
+  290 valeurs. 250 sont des index : index de région (+0xC, égal au rang de l'entrée) et index de partie dans son type
+  (+0x18 de l'en-tête lu par `msbb`). Les 40 autres valent 6736, jamais 6730 : +0x58 de l'en-tête de partie (4) et +0x8
+  du bloc de type d'objet, même valeur pour 36 objets d'une même carte ; ce sont des masques de groupes d'affichage et
+  un champ non-drapeau **[hypothèse]**, identifiés de mémoire de la structure. 6730 n'apparaît que comme index. La
+  seule partie de `npcParamId` 117351 est `c1170_0001` de m35, entité 3500781.
 - **Non couvert** : l'exécutable, risque résiduel.
 
 Le bloc `721009xx` est plein (§ 2.6) et sa survie au NG+ est inconnue : écarté.
