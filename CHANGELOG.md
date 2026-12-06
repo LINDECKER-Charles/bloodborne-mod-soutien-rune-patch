@@ -11,7 +11,8 @@ First public release.
 
 - The Carrion Crow of the Research Hall gives Guidance (1) once per save. On later playthroughs (NG+), it gives a Great
   One's Wisdom instead, the way the game already turns a repeat of Ludwig's Guidance into insight. A rune taken in the
-  current playthrough before the mod is remembered.
+  current playthrough before the mod is remembered. One taken on an earlier playthrough before the mod counts when it
+  is equipped before the crow dies: the crow then gives the Wisdom.
 
 ### Added
 

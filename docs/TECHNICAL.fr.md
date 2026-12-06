@@ -35,25 +35,36 @@ Deux choses, rien d'autre du jeu :
 ```
 hôte seul (4:3 + 1000:2, la garde d'hôte du jeu)     ; un client ne lit ni n'écrit rien
 si 53508100 allumé : poser P, fin                    ; pont : rune prise ce cycle avant le mod
-si P éteint : aller à PREMIER
+si P allumé : aller à SAGESSE                        ; rune obtenue à un cycle précédent
+attendre P                                           ; posé par le moteur au ramassage de la rune
+  ou le SpEffect 141000 sur le joueur, corbeau vivant   ; Soutien (1) portée : obtenue avant le mod
+si P allumé : poser 53508100, fin                    ; ramassée
+poser P                                              ; portée : P avant la mort du corbeau, le moteur ne donne rien
+SAGESSE :
     attendre la mort du corbeau                      ; P allumé : le moteur ne donne rien
     donner l'objet 1501, autant que P vaut sur 1 bit ; 2003:43, P allumé : 1
     poser 53508100, fin                              ; le corbeau s'en va, comme le jeu le compte
-PREMIER :
-    attendre P                                       ; posé par le moteur au ramassage de la rune
-    poser 53508100, fin
 ```
 
 | P | 53508100 | Situation | Résultat |
 |---|---|---|---|
 | éteint | éteint | premier exemplaire | la rune tombe (jeu) ; ramassée → P (moteur) → 53508100 (mod) → plus de corbeau après un rechargement |
+| éteint | éteint | Soutien (1) portée, corbeau vivant (prise à un cycle antérieur sans le mod) | P posé (mod) ; à la mort du corbeau, pas de rune (moteur), 1 Sagesse du Grand (mod), 53508100 |
 | éteint | allumé | rune prise ce cycle avant le mod | pont : P posé ; plus de corbeau (jeu) |
 | allumé | éteint | cycle suivant | le corbeau est là ; à sa mort, pas de rune (moteur), 1 Sagesse du Grand (mod), 53508100 |
 | allumé | allumé | déjà traité ce cycle | rien ; plus de corbeau |
 
 - **La branche se choisit au démarrage de l'événement, sur P**, jamais après la mort du corbeau. Si le moteur posait
   le drapeau de lot à la chute de la rune plutôt qu'au ramassage, un test fait à la mort lirait P allumé dès le premier
-  cycle. P ne change pendant une session que par le lot du corbeau, et le pont termine l'événement.
+  cycle. P ne change pendant une session que par le lot du corbeau, ou par l'événement lui-même quand la rune est
+  portée, et le pont termine l'événement.
+- **La rune portée** : Soutien (1) pose le SpEffect 141000 sur le joueur (GemeffectParam 1141000 ; Soutien (2) et (3)
+  ont 141001 et 141002). Le jeu lit le SpEffect d'une rune sur le joueur par `4:5`, dans une attente (événement commun
+  6815, rune de la Ligue). Le mod le lit donc là aussi, et non dans un test au démarrage de l'événement, qui pourrait
+  passer avant que l'équipement ne pose ses effets. Elle ne compte que tant que le corbeau vit : le moteur choisit le
+  butin à la mort, sur le drapeau du lot. Une rune équipée après la mort ne compte pas : la rune tombée se ramasse,
+  sans Sagesse en plus. Que le SpEffect d'une rune de Caryll soit sur le joueur comme celui d'une rune de serment est
+  **[déduit]**, à confirmer en jeu par la vérification 10.
 - **La garde d'hôte vient en premier** : `4:3` (le joueur est de type 0, l'hôte) dans le groupe de conditions 15, puis
   `1000:2` termine l'événement quand ce groupe est faux. C'est la garde du jeu, 201 fois dans ses événements
   (événement commun 7100, lignes 8 et 9). Les drapeaux du monde d'un client ne sont jamais lus ni écrits.
@@ -72,6 +83,7 @@ PREMIER :
 | Drapeaux | `6730-6739` (P = 6730, le reste réservé) |
 | Drapeau du jeu écrit | 53508100, seulement là où le jeu l'écrirait : rune prise, ou lot remplacé par la Sagesse |
 | Champ de param modifié | `ItemLotParam` 11703510, `getItemFlagId` |
+| SpEffect lu | 141000 (Soutien (1) portée), en lecture seule |
 
 P est libre dans les fichiers du jeu : aucun argument d'événement, aucun numéro d'événement ni drapeau d'emplacement
 d'un `2000:0` et aucun champ `*flag*` des params ne tombe dans `6730-6739` ; dans les fichiers de carte (MSB) de
@@ -83,7 +95,7 @@ confirmer en jeu par la vérification 8.
 
 - `GameCheck` refuse de construire si le jeu diffère de ce sur quoi le mod s'appuie : lot 11703510 (Soutien (1) seul,
   poids 1000, quantité 1, drapeau 53508100), NpcParam 117351 (ce lot seul), GemGenParam 104000 (l'effet de Soutien),
-  l'objet 1501, la ligne de l'événement 0 de m35 qui lance 13500450 avec le corbeau et 53508100, l'événement 13500450
+  GemeffectParam 1141000 (SpEffect 141000, celui que l'événement lit), l'objet 1501, la ligne de l'événement 0 de m35 qui lance 13500450 avec le corbeau et 53508100, l'événement 13500450
   instruction pour instruction, aucun usage de `6730-6739` dans les événements ni les params, aucun événement
   `13509990-13509999` dans m35. Une autre version du jeu, ou un mod qui a changé ces éléments, reçoit une erreur et
   rien n'est écrit.
@@ -94,10 +106,10 @@ confirmer en jeu par la vérification 8.
 
 ## Limites
 
-- **Une rune Soutien (1) obtenue dans un cycle antérieur sans le mod ne laisse aucune trace dans la sauvegarde** : rien
-  n'y dit que la rune a été obtenue (une rune est une gemme générée, que les tests de possession du jeu ne couvrent
-  pas). Le corbeau la redonne une dernière fois, puis P s'en souvient. Une rune prise dans le cycle en cours avant le
-  mod est rattrapée par le pont.
+- **Une rune Soutien (1) obtenue dans un cycle antérieur sans le mod ne se voit que portée** : la posséder n'est pas
+  testable (une rune est une gemme générée ; les tests de possession du jeu ne connaissent qu'armes, armures,
+  accessoires et objets). Équipée avant la mort du corbeau, elle vaut la Sagesse. Non équipée, le corbeau la redonne
+  une dernière fois, puis P s'en souvient. Une rune prise dans le cycle en cours avant le mod est rattrapée par le pont.
 - Les deux fichiers vont ensemble. Avec le `gameparam` d'un autre mod à la place (un autre fichier prêt à l'emploi qui
   le remplace aussi), le lot reprend le drapeau 53508100 : le bug du jeu revient, et après le pont, un cycle suivant
   donne la rune et la Sagesse. Sans le fichier m35 du mod, le moteur pose toujours P mais rien ne pose 53508100 : le
@@ -122,6 +134,7 @@ puis shadPS4 ; cette section listera ce qui a été vu.
 | 7 | Co-op, en client | Rien pour le client, comme dans le jeu |
 | 8 | NG+ avec P allumé | P toujours allumé, puis 4 |
 | 9 | Ludwig | Soutien (2) ou Savoir de dément : inchangé |
+| 10 | P éteint, Soutien (1) équipée (prise à un cycle antérieur), corbeau vivant | Comme 4 : aucune rune ne tombe, +1 Sagesse du Grand ; P allumé. Équipée seulement après la mort : la rune tombée se ramasse, pas de Sagesse |
 
 ## Ligne de commande
 

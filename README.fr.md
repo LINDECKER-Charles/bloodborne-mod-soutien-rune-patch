@@ -31,7 +31,8 @@ Dans le jeu, le Corbeau charognard des Laboratoires donne la rune de Caryll Sout
 l'as déjà : son butin dépend d'un drapeau que le NG+ efface. Ailleurs, le jeu transforme une rune déjà obtenue en
 lucidité (la rune Soutien (2) de Ludwig devient un Savoir de dément). Avec le mod, le corbeau donne la rune Soutien (1)
 **la première fois** que tu le tues dans une sauvegarde, comme dans le jeu ; à **chaque cycle suivant**, il donne
-**une Sagesse du Grand** à la place.
+**une Sagesse du Grand** à la place. Tu as déjà la rune avant d'installer le mod ? **Équipe-la** avant de tuer le
+corbeau : il donne la Sagesse tout de suite.
 
 Il change un champ des params du jeu (le drapeau du butin du corbeau) et ajoute un événement aux Laboratoires : il
 reste actif en ligne sous bbport. L'outil le livre sous forme de paquet
@@ -103,8 +104,9 @@ Le comportement du jeu revient et ta sauvegarde reste valide.
 <table>
   <tr>
     <td width="50%" valign="top"><b>Un cycle antérieur</b><br>Une rune Soutien (1) obtenue dans un cycle antérieur
-    sans le mod ne laisse aucune trace dans la sauvegarde : le corbeau la redonne une dernière fois, puis le mod s'en
-    souvient. Une rune prise dans le cycle en cours avant le mod est retenue.</td>
+    sans le mod ne laisse aucune trace que le mod puisse lire, sauf si tu la portes : équipée avant de tuer le corbeau,
+    elle te vaut la Sagesse. Non équipée, le corbeau la redonne une dernière fois, puis le mod s'en souvient. Une rune
+    prise dans le cycle en cours avant le mod est retenue.</td>
     <td width="50%" valign="top"><b>En ligne</b><br>Seuls des fichiers locaux du jeu changent, rien n'est envoyé au
     serveur. Aucun patch de l'exécutable. En co-op, le butin du corbeau revient à l'hôte, comme dans le jeu.</td>
   </tr>
