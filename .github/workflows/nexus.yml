@@ -1,0 +1,83 @@
+name: Nexus Mods
+
+# Adds the ready-to-use archive of a GitHub release to the Nexus Mods file of release/nexus.json, byte for byte. CI
+# cannot build that archive (it needs the game): the maintainer adds it to the release (release/ready.ps1 -Upload),
+# which then starts this workflow on main. CI also calls it after every push to main, so that a version that did not
+# make it is sent again; a release without its ready-to-use archive yet sends nothing. A version already on Nexus is
+# never sent twice. The publisher (Python standard library only) runs with the Nexus key alone: no write token, no
+# third-party code.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version of Directory.Build.props, published as the GitHub release v<version>
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of Directory.Build.props, published as the GitHub release v<version>
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  nexus:
+    name: Nexus Mods
+    if: github.ref == 'refs/heads/main' && vars.NEXUS_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read # read the release
+    # Reserved to main, without required reviewers: a pending approval would hold the publication.
+    environment: nexus-mods
+    concurrency:
+      group: nexus
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: release/.python-version
+
+      # The asset of the release, never a local build: Nexus gets the very bytes of GitHub, checked against the SHA-256
+      # published beside them.
+      - name: Download the release
+        id: release
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Version attendue sous la forme X.Y.Z : $VERSION."
+            exit 1
+          fi
+          # The archive name of release/nexus.json, which the publisher checks again.
+          name=$(python - <<'PY'
+          import os
+          from release.nexus.declaration import read_declaration
+          print(read_declaration().archive_name_of(os.environ["VERSION"]))
+          PY
+          )
+          assets=$(gh release view "v$VERSION" --json assets --jq '.assets[].name')
+          if ! grep -Fqx "$name" <<< "$assets"; then
+            echo "::notice::La release v$VERSION ne porte pas encore $name (ready.ps1 -Upload) : rien à envoyer."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          folder="$RUNNER_TEMP/release"
+          gh release download "v$VERSION" --pattern "$name" --pattern "$name.sha256" --dir "$folder"
+          (cd "$folder" && sha256sum --check --strict "$name.sha256")
+          echo "ARCHIVE=$folder/$name" >> "$GITHUB_ENV"
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.release.outputs.present == 'true'
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+        run: python -m release.nexus publish --version "$VERSION" --archive "$ARCHIVE"
