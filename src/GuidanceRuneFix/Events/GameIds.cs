@@ -43,6 +43,12 @@ internal static class GameIds
     public const int GuidanceEffectType = 1;
 
     /// <summary>
+    /// The SpEffect <see cref="GuidanceEffect"/> puts on the player while the rune is worn (its <c>speffectId</c>).
+    /// Guidance (2) and (3) have their own, 141001 and 141002: this one is Guidance (1) alone.
+    /// </summary>
+    public const int GuidanceSpEffect = 141000;
+
+    /// <summary>
     /// What the crow gives once the rune was obtained: a Great One's Wisdom (goods 1501), the user's choice. For Ludwig's
     /// Guidance (2), the game gives a Madman's Knowledge (1500).
     /// </summary>

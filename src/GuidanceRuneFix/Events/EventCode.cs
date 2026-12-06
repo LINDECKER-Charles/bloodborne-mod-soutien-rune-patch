@@ -57,17 +57,28 @@ internal static class EventCode
             }
         }));
 
-    /// <summary>0:0 — registers in <paramref name="group"/>: <paramref name="target"/> is in <paramref name="state"/> (m35 event 13500450, line 7).</summary>
+    /// <summary>
+    /// 0:0 — registers in <paramref name="group"/>: <paramref name="target"/> is in <paramref name="state"/>. A negative
+    /// group holds when any of its conditions does, a positive one when all do: the main group waits on a group (m35
+    /// event 13500450, line 7) or on an OR group (common event 6815, line 7); an AND group joins an OR group (common event
+    /// 9220, line 17).
+    /// </summary>
     public static EmevdInstruction IfGroup(sbyte group, bool state, sbyte target) =>
         new(0, 0, Args.Of(w => w.Byte(group).Byte(state ? 1 : 0).Byte(target)));
 
-    /// <summary>3:0 — registers in <paramref name="group"/>: <paramref name="flag"/> is in <paramref name="state"/> (m35 event 13500450, line 6).</summary>
+    /// <summary>
+    /// 3:0 — registers in <paramref name="group"/>: <paramref name="flag"/> is in <paramref name="state"/> (m35 event
+    /// 13500450, line 6; in an OR group, common event 6815, line 5).
+    /// </summary>
     public static EmevdInstruction IfFlag(sbyte group, bool state, int flag) =>
         new(3, 0, Args.Of(w => w.Byte(group).Byte(state ? 1 : 0).Byte((int)FlagReference.Absolute).Int(flag)));
 
-    /// <summary>4:0 — registers in <paramref name="group"/>: the character <paramref name="entity"/> is dead (m34 event 13401800, line 9).</summary>
-    public static EmevdInstruction IfCharacterDead(sbyte group, int entity) =>
-        new(4, 0, Args.Of(w => w.Byte(group).Int(entity).Byte(1)));
+    /// <summary>
+    /// 4:0 — registers in <paramref name="group"/>: the character <paramref name="entity"/> is dead, or alive when
+    /// <paramref name="dead"/> is false (m34 event 13401800, line 9: Ludwig dead; m22 event 12200131, line 2: alive).
+    /// </summary>
+    public static EmevdInstruction IfCharacterDead(sbyte group, bool dead, int entity) =>
+        new(4, 0, Args.Of(w => w.Byte(group).Int(entity).Byte(dead ? 1 : 0)));
 
     /// <summary>
     /// 4:3 — registers in <paramref name="group"/>: <paramref name="entity"/> is of character type
@@ -75,6 +86,14 @@ internal static class EventCode
     /// </summary>
     public static EmevdInstruction IfCharacterType(sbyte group, int entity, sbyte type) =>
         new(4, 3, Args.Of(w => w.Byte(group).Int(entity).Byte(type)));
+
+    /// <summary>
+    /// 4:5 — registers in <paramref name="group"/>: <paramref name="entity"/> bears the SpEffect
+    /// <paramref name="spEffect"/>, or does not when <paramref name="state"/> is false (common event 6815, lines 2 and 6:
+    /// the player wears the League rune, SpEffect 6142, then no longer).
+    /// </summary>
+    public static EmevdInstruction IfCharacterHasSpEffect(sbyte group, bool state, int entity, int spEffect) =>
+        new(4, 5, Args.Of(w => w.Byte(group).Int(entity).Int(spEffect).Byte(state ? 1 : 0)));
 
     /// <summary>
     /// 1000:2 — ends the event when <paramref name="group"/> is in <paramref name="state"/>. With 4:3 in group 15, the
@@ -100,7 +119,8 @@ internal static class EventCode
 
     /// <summary>
     /// 1003:101 — jumps to label <paramref name="label"/> when a flag is in <paramref name="state"/>: <paramref name="flag"/>
-    /// itself (m34 event 13401800, line 0), or the running event's own (m35 event 13500450, line 0).
+    /// itself (m34 event 13401800, line 0, off; m32 event 13200102, line 0, on), or the running event's own (m35 event
+    /// 13500450, line 0).
     /// </summary>
     public static EmevdInstruction GotoIfFlag(byte label, bool state, int flag, FlagReference reference = FlagReference.Absolute) =>
         new(1003, 101, Args.Of(w => w.Byte(label).Byte(state ? 1 : 0).Byte((int)reference).Int(flag)));

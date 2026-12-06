@@ -29,6 +29,7 @@ public sealed class GameCheckTests
         { "crow's second lot", "NpcParam", "itemLotId_2", 11703500 },
         { "rune's effect", "GemGenParam", "gemeffectGenParam_0", 1141001 },
         { "rune's effect type", "GemGenParam", "gemeffectGenParamType_0", 2 },
+        { "SpEffect of the worn rune", "GemeffectParam", "speffectId", 141001 },
     };
 
     [Theory]
@@ -50,6 +51,7 @@ public sealed class GameCheckTests
     [InlineData("ItemLotParam")]
     [InlineData("NpcParam")]
     [InlineData("GemGenParam")]
+    [InlineData("GemeffectParam")]
     [InlineData("EquipParamGoods")]
     public void A_missing_row_is_refused(string table)
     {

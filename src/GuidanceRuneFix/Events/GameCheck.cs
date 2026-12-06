@@ -5,7 +5,7 @@ namespace GuidanceRuneFix.Events;
 
 /// <summary>
 /// Verifies, before anything is written, that the game is the one the fix was made for (<c>docs/SPEC.md</c> § 6): the
-/// crow's lot, the crow's NPC and its rune as the mod changes them, the replacement item, the game's crow event and the
+/// crow's lot, the crow's NPC and its rune as the mod changes them, the rune's effect the mod reads, the replacement item, the game's crow event and the
 /// line that starts it, and the mod's identifiers free in the game. Another version of the game, or a mod that changed
 /// one of them, is refused rather than guessed at.
 /// </summary>
@@ -26,6 +26,10 @@ internal static class GameCheck
         {
             ["gemeffectGenParam_0"] = GameIds.GuidanceEffect,
             ["gemeffectGenParamType_0"] = GameIds.GuidanceEffectType,
+        }),
+        new("GemeffectParam", GameIds.GuidanceEffect, "effet de Soutien (1)", new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            ["speffectId"] = GameIds.GuidanceSpEffect,
         }),
         new("EquipParamGoods", GameIds.Replacement, "Sagesse du Grand", new Dictionary<string, long>(StringComparer.Ordinal)),
     ];

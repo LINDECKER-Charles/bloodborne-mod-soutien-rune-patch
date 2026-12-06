@@ -4,16 +4,45 @@ using GuidanceRuneFix.Events;
 
 namespace GuidanceRuneFix.Tests;
 
-/// <summary>
-/// Runs an event the way the game would, for the instructions the mod writes, over a world of flags where the player
-/// kills the crow and picks up what it drops. Any other instruction fails the run: a new one needs its meaning here.
-/// </summary>
-/// <param name="host">Whether the player runs the event in their own world (character type 0).</param>
-/// <param name="flags">The flags on when the event starts.</param>
-internal sealed class EventRun(bool host, IEnumerable<int> flags)
+/// <summary>When the player wears Guidance (1), obtained on an earlier cycle.</summary>
+public enum Worn
 {
-    private readonly HashSet<int> _flags = [.. flags];
+    Never,
+    BeforeTheKill,
+    AfterTheKill,
+}
+
+/// <summary>
+/// Runs an event the way the game would, for the instructions the mod writes, over a world where the player kills the
+/// crow and picks up what it drops. The world moves on only while the event waits on something not yet true, one step
+/// at a time: the kill (the engine drops the rune while its lot flag, P, is off), the rune put on if
+/// <see cref="Worn.AfterTheKill"/>, the pickup (the engine sets P). Any other instruction fails the run: a new one needs
+/// its meaning here.
+/// </summary>
+internal sealed class EventRun
+{
+    private readonly bool _host;
+    private readonly HashSet<int> _flags;
+    private readonly Queue<Action> _world;
     private readonly Dictionary<sbyte, List<Func<bool>>> _groups = [];
+    private bool _crowDead;
+    private bool _runeOnTheGround;
+    private bool _worn;
+
+    private EventRun(bool host, Worn worn, IEnumerable<int> flags)
+    {
+        _host = host;
+        _flags = [.. flags];
+        _worn = worn == Worn.BeforeTheKill;
+        _world = new Queue<Action>();
+        _world.Enqueue(Kill);
+        if (worn == Worn.AfterTheKill)
+        {
+            _world.Enqueue(PutOn);
+        }
+
+        _world.Enqueue(PickUp);
+    }
 
     /// <summary>Each flag the event sets, in order, with its state.</summary>
     public List<(int Flag, bool State)> Writes { get; } = [];
@@ -21,8 +50,8 @@ internal sealed class EventRun(bool host, IEnumerable<int> flags)
     /// <summary>Each item the event gives, with its count.</summary>
     public List<(int Type, int Item, long Count)> Given { get; } = [];
 
-    /// <summary>What the event waited for, in order: <c>dead</c>, <c>pickup</c>.</summary>
-    public List<string> Waits { get; } = [];
+    /// <summary>What the world did while the event waited, in order: <c>kill</c>, <c>wear</c>, <c>pickup</c> (the rune).</summary>
+    public List<string> Steps { get; } = [];
 
     /// <summary>The event stopped on a wait nothing in the world ever satisfies.</summary>
     public bool WaitsForever { get; private set; }
@@ -30,9 +59,11 @@ internal sealed class EventRun(bool host, IEnumerable<int> flags)
     /// <summary>The flags on once the event stopped.</summary>
     public IReadOnlySet<int> Flags => _flags;
 
-    public static EventRun Of(EmevdEvent @event, bool host, params int[] flags)
+    public static EventRun Of(EmevdEvent @event, bool host, params int[] flags) => Of(@event, host, Worn.Never, flags);
+
+    public static EventRun Of(EmevdEvent @event, bool host, Worn worn, params int[] flags)
     {
-        var run = new EventRun(host, flags);
+        var run = new EventRun(host, worn, flags);
         run.Run(@event.Instructions);
         return run;
     }
@@ -46,21 +77,33 @@ internal sealed class EventRun(bool host, IEnumerable<int> flags)
             switch ((instruction.Bank, instruction.Id))
             {
                 case (4, 3):
-                    var isHost = Int(a, 4) == EventCode.Player && (sbyte)a[8] == EventCode.HostType && host;
+                    var isHost = Int(a, 4) == EventCode.Player && (sbyte)a[8] == EventCode.HostType && _host;
                     Register((sbyte)a[0], () => isHost);
                     break;
                 case (4, 0):
-                    Assert.Equal(1, a[8]);
-                    Register((sbyte)a[0], () => Waited("dead"));
+                    Assert.Equal(GameIds.Crow, Int(a, 4));
+                    var dead = a[8] == 1;
+                    Register((sbyte)a[0], () => _crowDead == dead);
+                    break;
+                case (4, 5):
+                    Assert.Equal(EventCode.Player, Int(a, 4));
+                    var spEffect = Int(a, 8);
+                    var borne = a[12] == 1;
+                    Register((sbyte)a[0], () => (_worn && spEffect == GameIds.GuidanceSpEffect) == borne);
                     break;
                 case (3, 0):
+                    Assert.Equal((byte)FlagReference.Absolute, a[2]);
                     var flag = Int(a, 4);
                     var state = a[1] == 1;
-                    Register((sbyte)a[0], () => Flag(flag) == state || (state && flag == ModIds.RuneObtained && PickedUp()));
+                    Register((sbyte)a[0], () => Flag(flag) == state);
+                    break;
+                case (0, 0) when (sbyte)a[0] != EventCode.Main:
+                    var target = (sbyte)a[2];
+                    var holds = a[1] == 1;
+                    Register((sbyte)a[0], () => Holds(target) == holds);
                     break;
                 case (0, 0):
-                    Assert.Equal(EventCode.Main, (sbyte)a[0]);
-                    if (Holds((sbyte)a[2]) != (a[1] == 1))
+                    if (!WaitUntil(() => Holds((sbyte)a[2]) == (a[1] == 1)))
                     {
                         WaitsForever = true;
                         return;
@@ -122,25 +165,47 @@ internal sealed class EventRun(bool host, IEnumerable<int> flags)
         }
     }
 
-    /// <summary>
-    /// The engine drops the crow's lot only while its flag, P, is off; picking it up sets P. The player always picks it
-    /// up, once the crow is dead.
-    /// </summary>
-    private bool PickedUp()
+    /// <summary>Lets the world move on, one step at a time, until <paramref name="condition"/> holds.</summary>
+    private bool WaitUntil(Func<bool> condition)
     {
-        if (Flag(ModIds.RuneObtained) || !Waited("pickup"))
+        while (!condition())
         {
-            return false;
+            if (!_world.TryDequeue(out var step))
+            {
+                return false;
+            }
+
+            step();
         }
 
-        _flags.Add(ModIds.RuneObtained);
         return true;
     }
 
-    private bool Waited(string what)
+    /// <summary>The player kills the crow. The engine drops its lot only while the lot's flag, P, is off.</summary>
+    private void Kill()
     {
-        Waits.Add(what);
-        return true;
+        _crowDead = true;
+        _runeOnTheGround = !Flag(ModIds.RuneObtained);
+        Steps.Add("kill");
+    }
+
+    private void PutOn()
+    {
+        _worn = true;
+        Steps.Add("wear");
+    }
+
+    /// <summary>The player picks up the dropped rune, if any: the engine sets its lot flag, P.</summary>
+    private void PickUp()
+    {
+        if (!_runeOnTheGround)
+        {
+            return;
+        }
+
+        _runeOnTheGround = false;
+        _flags.Add(ModIds.RuneObtained);
+        Steps.Add("pickup");
     }
 
     private bool Flag(int flag) => _flags.Contains(flag);
@@ -155,7 +220,9 @@ internal sealed class EventRun(bool host, IEnumerable<int> flags)
         conditions.Add(condition);
     }
 
-    private bool Holds(sbyte group) => _groups.TryGetValue(group, out var conditions) && conditions.All(c => c());
+    /// <summary>An OR group (negative) holds when any of its conditions does, an AND group when all do.</summary>
+    private bool Holds(sbyte group) =>
+        _groups.TryGetValue(group, out var conditions) && (group < 0 ? conditions.Any(c => c()) : conditions.All(c => c()));
 
     private static int Int(ReadOnlySpan<byte> arguments, int at) => BinaryPrimitives.ReadInt32LittleEndian(arguments[at..]);
 }

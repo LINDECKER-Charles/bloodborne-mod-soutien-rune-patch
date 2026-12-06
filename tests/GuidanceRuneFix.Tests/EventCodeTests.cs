@@ -5,7 +5,8 @@ namespace GuidanceRuneFix.Tests;
 
 /// <summary>
 /// Each encoder reproduces an instruction of the game, cited by file, event and line (arguments in hexadecimal, as the
-/// game runs them: m35 event 13500450 once its start line, m35 event 0 line 209, copied the crow and its lot flag in).
+/// game runs them: m35 event 13500450 once its start line, m35 event 0 line 209, copied the crow and its lot flag in;
+/// common events are those of <c>event/common.emevd.dcx</c>).
 /// </summary>
 public sealed class EventCodeTests
 {
@@ -25,7 +26,14 @@ public sealed class EventCodeTests
         { "m34 13401800, l. 19: wait 3 s", Hex(EventCode.WaitSeconds(3)), "00004040" },
         { "m34 13401800, l. 0: jump while 9471 is off", Hex(EventCode.GotoIfFlag(0, false, 9471)), "00000000ff240000" },
         { "m34 13401800, l. 8: label 0", Hex(EventCode.Label(0)), "" },
-        { "m34 13401800, l. 9: Ludwig dead", Hex(EventCode.IfCharacterDead(1, 3400800)), "0100000060e4330001000000" },
+        { "m34 13401800, l. 9: Ludwig dead", Hex(EventCode.IfCharacterDead(1, true, 3400800)), "0100000060e4330001000000" },
+        { "m22 12200131, l. 2: 2201310 alive", Hex(EventCode.IfCharacterDead(1, false, 2201310)), "01000000de96210000000000" },
+        { "common 6815, l. 2: the player wears the League rune", Hex(EventCode.IfCharacterHasSpEffect(1, true, EventCode.Player, 6142)), "0100000010270000fe17000001000000" },
+        { "common 6815, l. 6: ... no longer, in OR group -1", Hex(EventCode.IfCharacterHasSpEffect(-1, false, EventCode.Player, 6142)), "ff00000010270000fe17000000000000" },
+        { "common 6815, l. 5: 6813 off, in OR group -1", Hex(EventCode.IfFlag(-1, false, 6813)), "ff0000009d1a0000" },
+        { "common 6815, l. 7: main waits on OR group -1", Hex(EventCode.IfGroup(EventCode.Main, true, -1)), "0001ff00" },
+        { "common 9220, l. 17: group 2 joins OR group -1", Hex(EventCode.IfGroup(-1, true, 2)), "ff010200" },
+        { "m32 13200102, l. 0: jump while 1431 is on", Hex(EventCode.GotoIfFlag(0, true, 1431)), "0001000097050000" },
         { "m34 13401800, l. 34: skip 2 while 6674 is on", Hex(EventCode.SkipIfFlag(2, true, 6674)), "02010000121a0000" },
         { "m34 13401800, l. 38: set 3400", Hex(EventCode.SetFlag(3400, true)), "480d000001000000" },
         { "m34 13401800, l. 51: end", Hex(EventCode.End()), "00000000" },
@@ -46,8 +54,9 @@ public sealed class EventCodeTests
         Assert.Equal((2000, 0), BankId(EventCode.Start(0, 1, 0)));
         Assert.Equal((0, 0), BankId(EventCode.IfGroup(0, true, 1)));
         Assert.Equal((3, 0), BankId(EventCode.IfFlag(1, true, 1)));
-        Assert.Equal((4, 0), BankId(EventCode.IfCharacterDead(1, 1)));
+        Assert.Equal((4, 0), BankId(EventCode.IfCharacterDead(1, true, 1)));
         Assert.Equal((4, 3), BankId(EventCode.IfCharacterType(1, 1, 0)));
+        Assert.Equal((4, 5), BankId(EventCode.IfCharacterHasSpEffect(1, true, 1, 1)));
         Assert.Equal((1000, 2), BankId(EventCode.EndIfGroup(false, 1)));
         Assert.Equal((1000, 4), BankId(EventCode.End()));
         Assert.Equal((1001, 0), BankId(EventCode.WaitSeconds(0)));
