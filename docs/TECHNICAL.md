@@ -35,8 +35,9 @@ Two things, nothing else of the game:
    | `getItemFlagId02` (the Wisdom's flag) | 0 | **6731** (Q) |
 
    The lot's own flag stays 53508100. P and Q are global flags the mod reserves. The engine leaves out of the drop an
-   item whose flag is on **[seen by the player]**, and sets that flag when the item is picked up: P then marks the
-   rune as obtained, for every later playthrough.
+   item whose flag is on, and sets the flag of the item it dropped **[seen by the player]**; that it sets it when the
+   item is picked up, not when it drops, is **[inferred]**, to be confirmed in game by check 3. P then marks the rune
+   as obtained, for every later playthrough.
 2. **One event.** m35 event **13509990** (rest 1, as 13500450), started by one line appended to m35's event 0. Before
    the crow dies, it opens one item of the loot and closes the other. It keeps the game's map flag 53508100 as the
    game would, so 13500450 still sends the crow away for the rest of the playthrough:
