@@ -24,6 +24,8 @@ public sealed class GameCheckTests
         { "weight", "ItemLotParam", "lotItemBasePoint01", 100 },
         { "count", "ItemLotParam", "lotItemNum01", 2 },
         { "second slot", "ItemLotParam", "lotItemId02", 1501 },
+        { "rune slot's own flag", "ItemLotParam", "getItemFlagId01", ModIds.RuneObtained },
+        { "second slot's own flag", "ItemLotParam", "getItemFlagId02", ModIds.WisdomSlotFlag },
         { "last slot weight", "ItemLotParam", "lotItemBasePoint08", 10 },
         { "crow's lot", "NpcParam", "itemLotId_1", 11703500 },
         { "crow's second lot", "NpcParam", "itemLotId_2", 11703500 },

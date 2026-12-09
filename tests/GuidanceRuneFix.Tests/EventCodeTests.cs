@@ -36,8 +36,8 @@ public sealed class EventCodeTests
         { "m32 13200102, l. 0: jump while 1431 is on", Hex(EventCode.GotoIfFlag(0, true, 1431)), "0001000097050000" },
         { "m34 13401800, l. 34: skip 2 while 6674 is on", Hex(EventCode.SkipIfFlag(2, true, 6674)), "02010000121a0000" },
         { "m34 13401800, l. 38: set 3400", Hex(EventCode.SetFlag(3400, true)), "480d000001000000" },
+        { "m34 0, l. 33: clear 3400", Hex(EventCode.SetFlag(3400, false)), "480d000000000000" },
         { "m34 13401800, l. 51: end", Hex(EventCode.End()), "00000000" },
-        { "m21 12101021, l. 23: give goods 900, 8 bits", Hex(EventCode.GiveItem(EventCode.Goods, 900, 12104010, 8)), "03000000840300004ab1b80008000000" },
     };
 
     [Theory]
@@ -65,7 +65,6 @@ public sealed class EventCodeTests
         Assert.Equal((1003, 101), BankId(EventCode.GotoIfFlag(0, true, 1)));
         Assert.Equal((1014, 3), BankId(EventCode.Label(3)));
         Assert.Equal((2003, 2), BankId(EventCode.SetFlag(1, true)));
-        Assert.Equal((2003, 43), BankId(EventCode.GiveItem(EventCode.Goods, 1, 1, 1)));
         Assert.Equal((2004, 5), BankId(EventCode.SetCharacterEnabled(1, false)));
     }
 

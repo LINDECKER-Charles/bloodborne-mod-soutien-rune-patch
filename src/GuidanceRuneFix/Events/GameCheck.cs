@@ -164,7 +164,10 @@ internal static class GameCheck
         return [.. started.Instructions.Select((instruction, index) => instruction with { Arguments = bodies[index] })];
     }
 
-    /// <summary>Slot 1 holds the rune alone, at full weight, once; slots 2 to 8 hold nothing; the lot flag is the map's.</summary>
+    /// <summary>
+    /// Slot 1 holds the rune alone, at full weight, once; slots 2 to 8 hold nothing; no slot has a flag of its own; the
+    /// lot flag is the map's.
+    /// </summary>
     private static Dictionary<string, long> CrowLotFields()
     {
         var fields = new Dictionary<string, long>(StringComparer.Ordinal) { ["getItemFlagId"] = GameIds.CrowLotFlag };
@@ -176,6 +179,7 @@ internal static class GameCheck
             fields["lotItemCategory" + suffix] = first ? GameIds.GemCategory : 0;
             fields["lotItemBasePoint" + suffix] = first ? GameIds.CrowLotWeight : 0;
             fields["lotItemNum" + suffix] = first ? 1 : 0;
+            fields["getItemFlagId" + suffix] = 0;
         }
 
         return fields;

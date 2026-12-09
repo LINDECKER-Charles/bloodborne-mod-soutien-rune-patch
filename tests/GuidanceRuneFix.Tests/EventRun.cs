@@ -13,25 +13,38 @@ public enum Worn
 }
 
 /// <summary>
+/// Which flags the engine sets when the player picks up a drop of the crow's lot, whose slots have flags of their own:
+/// not observed yet (<c>docs/SPEC.md</c> § 3.8). The event must hold under each.
+/// </summary>
+public enum PickupSets
+{
+    SlotFlag,
+    LotFlag,
+    Both,
+}
+
+/// <summary>
 /// Runs an event the way the game would, for the instructions the mod writes, over a world where the player kills the
 /// crow and picks up what it drops. The world moves on only while the event waits on something not yet true, one step
-/// at a time: the kill (the engine drops the rune while its lot flag, P, is off), the rune put on if
-/// <see cref="Worn.AfterTheKill"/>, the pickup (the engine sets P). Any other instruction fails the run: a new one needs
-/// its meaning here.
+/// at a time: the kill (the engine drops the slot of the crow's lot whose own flag is off: the rune under P, the Wisdom
+/// under Q), the rune put on if <see cref="Worn.AfterTheKill"/>, the pickup (the engine sets the flags of
+/// <see cref="PickupSets"/>). Any other instruction fails the run: a new one needs its meaning here.
 /// </summary>
 internal sealed class EventRun
 {
     private readonly bool _host;
+    private readonly PickupSets _engine;
     private readonly HashSet<int> _flags;
     private readonly Queue<Action> _world;
     private readonly Dictionary<sbyte, List<Func<bool>>> _groups = [];
     private bool _crowDead;
-    private bool _runeOnTheGround;
+    private int? _droppedSlotFlag;
     private bool _worn;
 
-    private EventRun(bool host, Worn worn, IEnumerable<int> flags)
+    private EventRun(bool host, Worn worn, PickupSets engine, IEnumerable<int> flags)
     {
         _host = host;
+        _engine = engine;
         _flags = [.. flags];
         _worn = worn == Worn.BeforeTheKill;
         _world = new Queue<Action>();
@@ -47,10 +60,10 @@ internal sealed class EventRun
     /// <summary>Each flag the event sets, in order, with its state.</summary>
     public List<(int Flag, bool State)> Writes { get; } = [];
 
-    /// <summary>Each item the event gives, with its count.</summary>
-    public List<(int Type, int Item, long Count)> Given { get; } = [];
-
-    /// <summary>What the world did while the event waited, in order: <c>kill</c>, <c>wear</c>, <c>pickup</c> (the rune).</summary>
+    /// <summary>
+    /// What the world did while the event waited, in order: <c>kill</c>, <c>wear</c>, <c>pickup rune</c> or
+    /// <c>pickup wisdom</c>.
+    /// </summary>
     public List<string> Steps { get; } = [];
 
     /// <summary>The event stopped on a wait nothing in the world ever satisfies.</summary>
@@ -59,11 +72,11 @@ internal sealed class EventRun
     /// <summary>The flags on once the event stopped.</summary>
     public IReadOnlySet<int> Flags => _flags;
 
-    public static EventRun Of(EmevdEvent @event, bool host, params int[] flags) => Of(@event, host, Worn.Never, flags);
+    public static EventRun Of(EmevdEvent @event, bool host, params int[] flags) => Of(@event, host, Worn.Never, PickupSets.Both, flags);
 
-    public static EventRun Of(EmevdEvent @event, bool host, Worn worn, params int[] flags)
+    public static EventRun Of(EmevdEvent @event, bool host, Worn worn, PickupSets engine, params int[] flags)
     {
-        var run = new EventRun(host, worn, flags);
+        var run = new EventRun(host, worn, engine, flags);
         run.Run(@event.Instructions);
         return run;
     }
@@ -153,11 +166,6 @@ internal sealed class EventRun
                     }
 
                     break;
-                case (2003, 43):
-                    var bits = Int(a, 12);
-                    var count = Enumerable.Range(0, bits).Sum(bit => Flag(Int(a, 8) + bit) ? 1L << (bits - 1 - bit) : 0L);
-                    Given.Add((Int(a, 0), Int(a, 4), count));
-                    break;
                 default:
                     Assert.Fail($"Instruction {instruction} unknown to the run.");
                     break;
@@ -181,11 +189,17 @@ internal sealed class EventRun
         return true;
     }
 
-    /// <summary>The player kills the crow. The engine drops its lot only while the lot's flag, P, is off.</summary>
+    /// <summary>
+    /// The player kills the crow. The engine drops the slot whose own flag is off; the event must never leave both open,
+    /// or the draw, not the event, would choose.
+    /// </summary>
     private void Kill()
     {
+        var runeOpen = !Flag(ModIds.RuneObtained);
+        var wisdomOpen = !Flag(ModIds.WisdomSlotFlag);
+        Assert.False(runeOpen && wisdomOpen, "Both slots of the crow's lot are open at its death.");
         _crowDead = true;
-        _runeOnTheGround = !Flag(ModIds.RuneObtained);
+        _droppedSlotFlag = runeOpen ? ModIds.RuneObtained : wisdomOpen ? ModIds.WisdomSlotFlag : null;
         Steps.Add("kill");
     }
 
@@ -195,17 +209,26 @@ internal sealed class EventRun
         Steps.Add("wear");
     }
 
-    /// <summary>The player picks up the dropped rune, if any: the engine sets its lot flag, P.</summary>
+    /// <summary>The player picks up the drop, if any: the engine sets the slot's flag, the lot's, or both.</summary>
     private void PickUp()
     {
-        if (!_runeOnTheGround)
+        if (_droppedSlotFlag is not { } slotFlag)
         {
             return;
         }
 
-        _runeOnTheGround = false;
-        _flags.Add(ModIds.RuneObtained);
-        Steps.Add("pickup");
+        _droppedSlotFlag = null;
+        if (_engine != PickupSets.LotFlag)
+        {
+            _flags.Add(slotFlag);
+        }
+
+        if (_engine != PickupSets.SlotFlag)
+        {
+            _flags.Add(GameIds.CrowLotFlag);
+        }
+
+        Steps.Add(slotFlag == ModIds.RuneObtained ? "pickup rune" : "pickup wisdom");
     }
 
     private bool Flag(int flag) => _flags.Contains(flag);

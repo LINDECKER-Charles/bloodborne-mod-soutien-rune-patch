@@ -29,9 +29,6 @@ internal static class EventCode
     /// <summary>Character type of the world's owner, the host (4:3 of the game's host guards).</summary>
     public const sbyte HostType = 0;
 
-    /// <summary>Item type of goods for the item instructions.</summary>
-    public const int Goods = 3;
-
     /// <summary>The condition group an event waits on.</summary>
     public const sbyte Main = 0;
 
@@ -128,15 +125,8 @@ internal static class EventCode
     /// <summary>1014:<paramref name="label"/> — a label, the target of a jump (m34 event 13401800, line 8).</summary>
     public static EmevdInstruction Label(int label) => new(1014, label);
 
-    /// <summary>2003:2 — sets one flag (m34 event 13401800, line 38).</summary>
+    /// <summary>2003:2 — sets one flag on, or off (m34 event 13401800, line 38, on; m34 event 0, line 33, off).</summary>
     public static EmevdInstruction SetFlag(int flag, bool state) => new(2003, 2, Args.Of(w => w.Int(flag).Byte(state ? 1 : 0)));
-
-    /// <summary>
-    /// 2003:43 — gives <paramref name="item"/> straight to the player, as many as the event value held by
-    /// <paramref name="bits"/> flags from <paramref name="firstFlag"/> (m21 event 12101021, line 23: goods 900, 8 bits).
-    /// </summary>
-    public static EmevdInstruction GiveItem(int itemType, int item, int firstFlag, int bits) =>
-        new(2003, 43, Args.Of(w => w.Int(itemType).Int(item).Int(firstFlag).Int(bits)));
 
     /// <summary>2004:5 — enables or disables the character <paramref name="entity"/> (m35 event 13500450, line 1).</summary>
     public static EmevdInstruction SetCharacterEnabled(int entity, bool enabled) =>

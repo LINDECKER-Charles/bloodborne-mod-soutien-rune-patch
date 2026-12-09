@@ -57,7 +57,10 @@ internal static class GameIds
     /// <summary>Item lot category of a gem (a rune), in ItemLotParam.</summary>
     public const int GemCategory = 8;
 
-    /// <summary>Weight of the rune in <see cref="CrowLot"/>: the only slot, always drawn.</summary>
+    /// <summary>Item lot category of goods, in ItemLotParam: that of the game's lots of <see cref="Replacement"/>.</summary>
+    public const int GoodsCategory = 4;
+
+    /// <summary>Weight of the rune in <see cref="CrowLot"/>: the only slot in the game, always drawn.</summary>
     public const int CrowLotWeight = 1000;
 
     /// <summary>Slots of an ItemLotParam row (<c>lotItemId01</c> to <c>lotItemId08</c>).</summary>

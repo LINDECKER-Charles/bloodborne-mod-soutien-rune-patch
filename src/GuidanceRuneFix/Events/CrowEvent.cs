@@ -4,15 +4,16 @@ namespace GuidanceRuneFix.Events;
 
 /// <summary>
 /// The event the mod adds to the Research Hall (m35), beside the game's crow event <see cref="GameIds.CrowEvent"/>. The
-/// crow's lot now carries the mod's lasting flag <see cref="ModIds.RuneObtained"/> (P) instead of the map flag
-/// <see cref="GameIds.CrowLotFlag"/>: the engine sets P when the rune is picked up and drops the lot no more. This event
-/// keeps the game's map flag as the game would, so the crow leaves for the rest of the cycle, and gives a Great One's
-/// Wisdom in place of the rune on the cycles after the first (<c>docs/SPEC.md</c> § 3.2).
+/// crow's lot holds two slots, each under its own flag: the rune under <see cref="ModIds.RuneObtained"/> (P), a Great
+/// One's Wisdom under <see cref="ModIds.WisdomSlotFlag"/> (Q). The engine drops a slot only while its flag is off. This
+/// event opens one of them when it starts, the rune's on the first copy and the Wisdom's on the cycles after, and keeps
+/// the game's map flag <see cref="GameIds.CrowLotFlag"/> as the game would, so the crow leaves for the rest of the cycle
+/// once its drop is picked up (<c>docs/SPEC.md</c> § 3.8).
 /// <para>
-/// It writes only P and the crow's lot flag, and gives only <see cref="GameIds.Replacement"/>. A client does nothing:
-/// the host guard comes before anything is read or written. The branch is chosen when the event starts, on P. The first
-/// copy turns into the Wisdom only on Guidance (1) worn while the crow lives, a rune obtained on an earlier cycle before
-/// the mod: never after the crow's death, when the engine has already chosen its drop.
+/// It writes only P, Q and the crow's lot flag, and gives nothing. A client does nothing: the host guard comes before
+/// anything is read or written. The branch is chosen when the event starts, on P. The first copy turns into the Wisdom
+/// only on Guidance (1) worn while the crow lives, a rune obtained on an earlier cycle before the mod: never after the
+/// crow's death, when the engine has already chosen its drop.
 /// </para>
 /// </summary>
 internal static class CrowEvent
@@ -23,7 +24,7 @@ internal static class CrowEvent
     /// <summary>The condition group of the game's host guard.</summary>
     public const sbyte Host = 15;
 
-    /// <summary>The condition group a single wait is on.</summary>
+    /// <summary>The condition group a single wait is on, in the game's crow event.</summary>
     public const sbyte Awaited = 1;
 
     /// <summary>The first copy's wait, an OR group: the rune picked up, or <see cref="RuneWorn"/>.</summary>
@@ -32,11 +33,14 @@ internal static class CrowEvent
     /// <summary>The AND group of the worn rune: Guidance (1)'s SpEffect on the player, and the crow alive.</summary>
     public const sbyte RuneWorn = 2;
 
+    /// <summary>The Wisdom's wait, an OR group: whichever flag the engine sets when the Wisdom is picked up.</summary>
+    public const sbyte WisdomPicked = -2;
+
     /// <summary>The label of the Great One's Wisdom.</summary>
     public const byte Wisdom = 0;
 
-    /// <summary>The number of flags holding the event value 2003:43 gives as many items as: P alone, on in its branch.</summary>
-    public const int ReplacementBits = 1;
+    /// <summary>The label of a drop picked up.</summary>
+    public const byte Taken = 1;
 
     public static EmevdEvent Build() => new(ModIds.CrowEvent, RestartOnRest,
     [
@@ -52,27 +56,33 @@ internal static class CrowEvent
         // The branch, chosen now on P: on, the rune was obtained on an earlier cycle.
         EventCode.GotoIfFlag(Wisdom, true, ModIds.RuneObtained),
 
-        // P off: the first copy, dropped by the engine, unless the player wears Guidance (1) while the crow lives. The
-        // rune's effect is read only within the wait, as the game reads a rune's: worn, it was obtained before the mod.
+        // P off: the first copy. The Wisdom's slot is closed, so the engine can drop the rune alone, unless the player
+        // wears Guidance (1) while the crow lives. The rune's effect is read only within the wait, as the game reads a
+        // rune's: worn, it was obtained before the mod.
+        EventCode.SetFlag(ModIds.WisdomSlotFlag, true),
         EventCode.IfFlag(Either, true, ModIds.RuneObtained),
+        EventCode.IfFlag(Either, true, GameIds.CrowLotFlag),
         EventCode.IfCharacterHasSpEffect(RuneWorn, true, EventCode.Player, GameIds.GuidanceSpEffect),
         EventCode.IfCharacterDead(RuneWorn, false, GameIds.Crow),
         EventCode.IfGroup(Either, true, RuneWorn),
         EventCode.IfGroup(EventCode.Main, true, Either),
+        EventCode.GotoIfFlag(Taken, true, ModIds.RuneObtained),
+        EventCode.GotoIfFlag(Taken, true, GameIds.CrowLotFlag),
 
-        // Picked up: the engine set P. The crow's lot is taken as the game counts it.
-        EventCode.SkipIfFlag(2, false, ModIds.RuneObtained),
-        EventCode.SetFlag(GameIds.CrowLotFlag, true),
-        EventCode.End(),
-
-        // Worn: P before the crow's death, so the engine drops nothing, as on a later cycle.
+        // Worn: P closes the rune's slot before the crow's death, as on a later cycle.
         EventCode.SetFlag(ModIds.RuneObtained, true),
 
-        // P on: one Great One's Wisdom instead of the rune (as many as P holds, 1), then the crow's lot is taken as the game counts it.
+        // P on: the Wisdom's slot opens, the rune's stays closed by P. The engine drops the Wisdom at the crow's death.
         EventCode.Label(Wisdom),
-        EventCode.IfCharacterDead(Awaited, true, GameIds.Crow),
-        EventCode.IfGroup(EventCode.Main, true, Awaited),
-        EventCode.GiveItem(EventCode.Goods, GameIds.Replacement, ModIds.RuneObtained, ReplacementBits),
+        EventCode.SetFlag(ModIds.WisdomSlotFlag, false),
+        EventCode.IfFlag(WisdomPicked, true, ModIds.WisdomSlotFlag),
+        EventCode.IfFlag(WisdomPicked, true, GameIds.CrowLotFlag),
+        EventCode.IfGroup(EventCode.Main, true, WisdomPicked),
+
+        // Picked up: the engine set the slot's flag, the lot's, or both. Both are kept, so the rune counts as obtained and
+        // the crow's lot is taken as the game counts it.
+        EventCode.Label(Taken),
+        EventCode.SetFlag(ModIds.RuneObtained, true),
         EventCode.SetFlag(GameIds.CrowLotFlag, true),
         EventCode.End(),
     ]);
