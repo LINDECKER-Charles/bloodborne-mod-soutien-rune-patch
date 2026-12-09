@@ -3,12 +3,12 @@ https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch
 
 === ENGLISH ===
 
-The Carrion Crow of the Research Hall gives Guidance (1) once per save. On later playthroughs (NG+), it gives a Great
+The Carrion Crow of the Research Hall drops Guidance (1) once per save. On later playthroughs (NG+), it drops a Great
 One's Wisdom instead, the way the game already turns a repeat of Ludwig's Guidance into insight.
 
 This archive holds a tool, not game files. It builds the mod on your machine from YOUR OWN copy of Bloodborne
 (PS4 CUSA03173, patch 1.09), for bbport or shadPS4. The mod is a bbmod package: the tool merges it with your other
-bbmod mods into the zz-bbmod folder. It changes one field of the game's params (the flag of the crow's item lot) and
+bbmod mods into the zz-bbmod folder. It changes the crow's item lot in the game's params (it gains the Wisdom) and
 adds one event to the Research Hall.
 
 INSTALL
@@ -30,7 +30,7 @@ CHECK
 
 LIMITS
   - A Guidance (1) taken on an EARLIER playthrough without the mod is seen only when worn: EQUIP it before you kill
-    the crow and it gives a Great One's Wisdom. Not equipped, the crow gives the rune one last time, then the mod
+    the crow and it drops a Great One's Wisdom. Not equipped, the crow drops the rune one last time, then the mod
     remembers it. One taken in the CURRENT playthrough before the mod is remembered.
   - Patch 1.09 only. The tool refuses any other game files, or files another mod changed where this one works.
 
@@ -44,13 +44,14 @@ Documentation, in-game checks and source code: see the GitHub page above.
 
 === FRANÇAIS ===
 
-Le Corbeau charognard des Laboratoires donne la rune Soutien (1) une fois par sauvegarde. Aux cycles suivants (NG+),
-il donne une Sagesse du Grand à la place, comme le jeu le fait déjà pour la rune Soutien de Ludwig déjà obtenue.
+Le Corbeau charognard des Laboratoires fait tomber la rune Soutien (1) une fois par sauvegarde. Aux cycles suivants
+(NG+), il fait tomber une Sagesse du Grand à la place, comme le jeu le fait déjà pour la rune Soutien de Ludwig déjà
+obtenue.
 
 Cette archive contient un outil, pas de fichier du jeu. Il construit le mod sur ta machine depuis TA PROPRE copie de
 Bloodborne (PS4 CUSA03173, version 1.09), pour bbport ou shadPS4. Le mod est un paquet bbmod : l'outil le fusionne
-avec tes autres mods bbmod dans le dossier zz-bbmod. Il change un champ des params du jeu (le drapeau du butin du
-corbeau) et ajoute un événement aux Laboratoires.
+avec tes autres mods bbmod dans le dossier zz-bbmod. Il change le butin du corbeau dans les params du jeu (il gagne
+la Sagesse) et ajoute un événement aux Laboratoires.
 
 INSTALLER
   Si tu as installé le fichier prêt à l'emploi (mods\GuidanceRuneFix, ou ses fichiers dans <jeu>-mods), retire-le
@@ -72,8 +73,8 @@ VÉRIFIER
 
 LIMITES
   - Une rune Soutien (1) obtenue dans un cycle ANTÉRIEUR sans le mod ne se voit que portée : ÉQUIPE-la avant de tuer
-    le corbeau, il donne une Sagesse du Grand. Non équipée, le corbeau la redonne une dernière fois, puis le mod s'en
-    souvient. Une rune prise dans le cycle EN COURS avant le mod est retenue.
+    le corbeau, il fait tomber une Sagesse du Grand. Non équipée, le corbeau la fait retomber une dernière fois, puis
+    le mod s'en souvient. Une rune prise dans le cycle EN COURS avant le mod est retenue.
   - Version 1.09 seulement. L'outil refuse d'autres fichiers du jeu, ou des fichiers qu'un autre mod a changés là où
     celui-ci travaille.
 

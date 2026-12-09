@@ -3,7 +3,7 @@ https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch
 
 === ENGLISH ===
 
-The Carrion Crow of the Research Hall gives Guidance (1) once per save. On later playthroughs (NG+), it gives a Great
+The Carrion Crow of the Research Hall drops Guidance (1) once per save. On later playthroughs (NG+), it drops a Great
 One's Wisdom instead, the way the game already turns a repeat of Ludwig's Guidance into insight.
 
 This is the mod already built, for Bloodborne PS4 CUSA03173 at patch 1.09. It replaces two game files, which GO
@@ -26,7 +26,7 @@ UNINSTALL
 
 LIMITS
   - A Guidance (1) taken on an EARLIER playthrough without the mod is seen only when worn: EQUIP it before you kill
-    the crow and it gives a Great One's Wisdom. Not equipped, the crow gives the rune one last time, then the mod
+    the crow and it drops a Great One's Wisdom. Not equipped, the crow drops the rune one last time, then the mod
     remembers it. One taken in the CURRENT playthrough before the mod is remembered.
   - It replaces the game's whole param file: it cannot be used with another ready-to-use mod that replaces
     gameparam.parambnd.dcx too (nor with one that replaces m35_00_00_00.emevd.dcx). The last one loaded wins and the
@@ -39,8 +39,9 @@ This file contains FromSoftware data: please do not re-upload it. Link the mod p
 
 === FRANÇAIS ===
 
-Le Corbeau charognard des Laboratoires donne la rune Soutien (1) une fois par sauvegarde. Aux cycles suivants (NG+),
-il donne une Sagesse du Grand à la place, comme le jeu le fait déjà pour la rune Soutien de Ludwig déjà obtenue.
+Le Corbeau charognard des Laboratoires fait tomber la rune Soutien (1) une fois par sauvegarde. Aux cycles suivants
+(NG+), il fait tomber une Sagesse du Grand à la place, comme le jeu le fait déjà pour la rune Soutien de Ludwig déjà
+obtenue.
 
 C'est le mod déjà construit, pour Bloodborne PS4 CUSA03173 en version 1.09. Il remplace deux fichiers du jeu, qui
 VONT ENSEMBLE : event\m35_00_00_00.emevd.dcx (Laboratoires, l'événement du mod ajouté) et
@@ -62,8 +63,8 @@ DÉSINSTALLER
 
 LIMITES
   - Une rune Soutien (1) obtenue dans un cycle ANTÉRIEUR sans le mod ne se voit que portée : ÉQUIPE-la avant de tuer
-    le corbeau, il donne une Sagesse du Grand. Non équipée, le corbeau la redonne une dernière fois, puis le mod s'en
-    souvient. Une rune prise dans le cycle EN COURS avant le mod est retenue.
+    le corbeau, il fait tomber une Sagesse du Grand. Non équipée, le corbeau la fait retomber une dernière fois, puis
+    le mod s'en souvient. Une rune prise dans le cycle EN COURS avant le mod est retenue.
   - Il remplace tout le fichier des params du jeu : il ne s'utilise pas avec un autre mod prêt à l'emploi qui remplace
     aussi gameparam.parambnd.dcx (ni avec un qui remplace m35_00_00_00.emevd.dcx). Le dernier chargé gagne et les
     changements de l'autre sont perdus. Pour combiner de tels mods, prends plutôt l'outil (bb-guidance-rune-fix,
