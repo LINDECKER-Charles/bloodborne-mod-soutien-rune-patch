@@ -6,16 +6,33 @@ using GuidanceRuneFix.Events;
 namespace GuidanceRuneFix.Packaging;
 
 /// <summary>
-/// Writes the fix as a bbmod package (<c>bbmod.json</c> and the files it cites), never a whole game file: one field of
-/// the crow's lot (<c>param</c>), and the crow's event with the line that starts it (<c>emevd</c> fragment of m35). The
+/// Writes the fix as a bbmod package (<c>bbmod.json</c> and the files it cites), never a whole game file: fields of the
+/// crow's lot (<c>param</c>), and the crow's event with the line that starts it (<c>emevd</c> fragment of m35). The
 /// merger applies them to the files the game loads, other mods included.
 /// </summary>
 internal static class PackageBuilder
 {
     public const string Name = "Guidance Rune Fix";
 
-    /// <summary>The lot's field the fix changes: its flag, from the map's to the mod's lasting one.</summary>
-    public const string LotFlagField = "getItemFlagId";
+    /// <summary>
+    /// The Wisdom's weight in the crow's lot, against the rune's <see cref="GameIds.CrowLotWeight"/>: alone in the draw
+    /// it always drops, beside the open rune's slot it all but never does (<c>docs/SPEC.md</c> § 3.8).
+    /// </summary>
+    public const int ReplacementWeight = 1;
+
+    /// <summary>
+    /// The crow lot's fields the fix sets (<c>docs/SPEC.md</c> § 3.8), each empty in the game: the rune's slot gets P as
+    /// its own flag, a second slot drops one Great One's Wisdom under Q. The lot's own flag stays the game's.
+    /// </summary>
+    public static IReadOnlyList<ParamFieldChange> LotChanges { get; } =
+    [
+        new(GameIds.CrowLot, "getItemFlagId01", ParamOperation.Set, ModIds.RuneObtained),
+        new(GameIds.CrowLot, "lotItemId02", ParamOperation.Set, GameIds.Replacement),
+        new(GameIds.CrowLot, "lotItemCategory02", ParamOperation.Set, GameIds.GoodsCategory),
+        new(GameIds.CrowLot, "lotItemBasePoint02", ParamOperation.Set, ReplacementWeight),
+        new(GameIds.CrowLot, "lotItemNum02", ParamOperation.Set, 1),
+        new(GameIds.CrowLot, "getItemFlagId02", ParamOperation.Set, ModIds.WisdomSlotFlag),
+    ];
 
     /// <summary>The m35 fragment, relative to the package's folder.</summary>
     public const string FragmentPath = "events/m35_00_00_00.emevd";
@@ -24,7 +41,7 @@ internal static class PackageBuilder
         typeof(PackageBuilder).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
         ?? throw new InvalidOperationException("Version de l'outil introuvable.");
 
-    /// <summary>The package's manifest: the mod's reservations, the lot's flag set to P, and the m35 fragment.</summary>
+    /// <summary>The package's manifest: the mod's reservations, the crow lot's fields, and the m35 fragment.</summary>
     public static ModManifest Manifest() => new(
         BbmodStandard.Version,
         ModIds.PackageId,
@@ -33,7 +50,7 @@ internal static class PackageBuilder
         0,
         ModIds.Reservations,
         [
-            new ParamPatch("ItemLotParam", [new ParamFieldChange(GameIds.CrowLot, LotFlagField, ParamOperation.Set, ModIds.RuneObtained)]),
+            new ParamPatch("ItemLotParam", LotChanges),
             new EmevdPatch(GameIds.ResearchHallEvents, FragmentPath),
         ]);
 

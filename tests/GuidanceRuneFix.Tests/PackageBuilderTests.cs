@@ -29,7 +29,17 @@ public sealed class PackageBuilderTests : IDisposable
         Assert.Equal(2, manifest.Patches.Count);
         var param = Assert.IsType<ParamPatch>(manifest.Patches[0]);
         Assert.Equal("ItemLotParam", param.Param);
-        Assert.Equal([new ParamFieldChange(11703510, "getItemFlagId", ParamOperation.Set, 6730)], param.Changes);
+        Assert.Equal(
+            [
+                new ParamFieldChange(11703510, "getItemFlagId01", ParamOperation.Set, 6730),
+                new ParamFieldChange(11703510, "lotItemId02", ParamOperation.Set, 1501),
+                new ParamFieldChange(11703510, "lotItemCategory02", ParamOperation.Set, 4),
+                new ParamFieldChange(11703510, "lotItemBasePoint02", ParamOperation.Set, 1),
+                new ParamFieldChange(11703510, "lotItemNum02", ParamOperation.Set, 1),
+                new ParamFieldChange(11703510, "getItemFlagId02", ParamOperation.Set, 6731),
+            ],
+            param.Changes);
+        Assert.DoesNotContain(param.Changes, c => c.Field == "getItemFlagId");
         var events = Assert.IsType<EmevdPatch>(manifest.Patches[1]);
         Assert.Equal("event/m35_00_00_00.emevd.dcx", events.GamePath);
         Assert.Equal(PackageBuilder.FragmentPath, events.Fragment);

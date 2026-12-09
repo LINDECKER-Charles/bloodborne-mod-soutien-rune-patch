@@ -9,7 +9,7 @@ namespace GuidanceRuneFix.Tests;
 
 /// <summary>
 /// The package merged over the user's dumped game alone (skipped without one): the game's own events and params come
-/// out untouched, but for the line that starts the crow's event and the crow lot's flag (<c>docs/SPEC.md</c> § 7).
+/// out untouched, but for the line that starts the crow's event and the crow lot's fields (<c>docs/SPEC.md</c> § 3.8).
 /// </summary>
 public sealed class MergedGameTests : IDisposable
 {
@@ -49,7 +49,7 @@ public sealed class MergedGameTests : IDisposable
     }
 
     [Fact]
-    public void Gameparam_differs_from_the_game_by_the_crow_lots_flag_alone()
+    public void Gameparam_differs_from_the_game_by_the_crow_lots_set_fields_alone()
     {
         var (game, merged) = Merge();
         var before = GameParamArchive.Read(File.ReadAllBytes(game.Resolve(GamePaths.GameParam)));
@@ -67,14 +67,15 @@ public sealed class MergedGameTests : IDisposable
         var lotsAfter = after.Open("ItemLotParam.param", defs);
         var oldBytes = before.Archive.Open(before.Archive.Find("ItemLotParam.param")).ToArray();
         var newBytes = after.Archive.Open(after.Archive.Find("ItemLotParam.param")).ToArray();
-        var field = lotsBefore.Layout[PackageBuilder.LotFlagField];
         var row = lotsBefore.Find(GameIds.CrowLot)!;
+        var fields = PackageBuilder.LotChanges.Select(change => (Change: change, Field: lotsBefore.Layout[change.Field])).ToList();
         var differing = Enumerable.Range(0, oldBytes.Length).Where(i => oldBytes[i] != newBytes[i]).ToList();
 
         Assert.NotEmpty(differing);
-        Assert.All(differing, at => Assert.InRange(at, row.Offset + field.Offset, row.Offset + field.Offset + field.Size - 1));
-        Assert.Equal(GameIds.CrowLotFlag, row.GetInteger(field));
-        Assert.Equal(ModIds.RuneObtained, lotsAfter.Find(GameIds.CrowLot)!.GetInteger(field));
+        Assert.All(differing, at => Assert.Contains(fields, f => at >= row.Offset + f.Field.Offset && at < row.Offset + f.Field.Offset + f.Field.Size));
+        Assert.All(fields, f => Assert.Equal(0, row.GetInteger(f.Field)));
+        Assert.All(fields, f => Assert.Equal(f.Change.Value, lotsAfter.Find(GameIds.CrowLot)!.GetInteger(f.Field)));
+        Assert.Equal(GameIds.CrowLotFlag, lotsAfter.Find(GameIds.CrowLot)!.GetInteger(lotsBefore.Layout["getItemFlagId"]));
     }
 
     private (GameInstall Game, MergeResult Merged) Merge()
