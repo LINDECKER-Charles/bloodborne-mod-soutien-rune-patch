@@ -24,52 +24,69 @@ rune again.
 
 Two things, nothing else of the game:
 
-1. **One param field.** `ItemLotParam[11703510].getItemFlagId`: 53508100 → **6730** (P), a global flag the mod
-   reserves. The engine sets P when the rune is picked up, and drops the lot no more once P is on **[inferred]**:
-   the engine's rule for every flagged lot, to be confirmed in game by checks 3 and 4 below.
-2. **One event.** m35 event **13509990** (rest 1, as 13500450), started by one line appended to m35's event 0. It keeps
-   the game's map flag 53508100 as the game would, so 13500450 still sends the crow away for the rest of the
-   playthrough, and gives a Great One's Wisdom (goods 1501) in place of the rune:
+1. **One param row.** `ItemLotParam` 11703510, the crow's loot, gets a flag of its own on the rune and a second item:
+
+   | Field | Game | Mod |
+   |---|---|---|
+   | `getItemFlagId01` (the rune's flag) | 0 (the lot's, 53508100) | **6730** (P) |
+   | `lotItemId02`, `lotItemCategory02` | 0, 0 | 1501, 4: goods, a Great One's Wisdom |
+   | `lotItemBasePoint02` (draw weight) | 0 | 1 (the rune keeps 1000) |
+   | `lotItemNum02` | 0 | 1 |
+   | `getItemFlagId02` (the Wisdom's flag) | 0 | **6731** (Q) |
+
+   The lot's own flag stays 53508100. P and Q are global flags the mod reserves. The engine leaves out of the drop an
+   item whose flag is on **[seen by the player]**, and sets that flag when the item is picked up: P then marks the
+   rune as obtained, for every later playthrough.
+2. **One event.** m35 event **13509990** (rest 1, as 13500450), started by one line appended to m35's event 0. Before
+   the crow dies, it opens one item of the loot and closes the other. It keeps the game's map flag 53508100 as the
+   game would, so 13500450 still sends the crow away for the rest of the playthrough:
 
 ```
 host only (4:3 + 1000:2, the game's host guard)      ; a client neither reads nor writes anything
 if 53508100 on: set P, end                           ; bridge: rune taken this playthrough before the mod
 if P on: goto WISDOM                                 ; the rune was obtained on an earlier playthrough
-wait for P                                           ; set by the engine when the rune is picked up
+set Q                                                ; first copy: the Wisdom closed, only the rune can drop
+wait for P or 53508100                               ; the rune picked up: the engine sets one or both
   or for SpEffect 141000 on the player while the crow lives   ; Guidance (1) worn: obtained before the mod
-if P on: set 53508100, end                           ; picked up
-set P                                                ; worn: P before the crow's death, the engine drops nothing
+if P or 53508100 on: goto TAKEN                      ; picked up
+set P                                                ; worn: the rune closed before the crow's death
 WISDOM:
-    wait for the crow's death                        ; P on: the engine drops nothing
-    give goods 1501, as many as P holds on 1 bit     ; 2003:43, P on: 1
-    set 53508100, end                                ; the crow leaves, as the game counts it
+    clear Q                                          ; the Wisdom open, the rune closed by P
+    wait for Q or 53508100                           ; the Wisdom dropped and picked up
+TAKEN:
+    set P, set 53508100, end                         ; the crow leaves, as the game counts it
 ```
 
 | P | 53508100 | Situation | Result |
 |---|---|---|---|
-| off | off | first copy | the rune drops (game); picked up → P (engine) → 53508100 (mod) → no crow after a reload |
-| off | off | Guidance (1) worn while the crow lives (taken on an earlier playthrough without the mod) | P set (mod); on the crow's death, no rune (engine), 1 Great One's Wisdom (mod), 53508100 |
+| off | off | first copy | Q set (mod); the rune drops (game); picked up → P (engine) → 53508100 (mod) → no crow after a reload |
+| off | off | Guidance (1) worn while the crow lives (taken on an earlier playthrough without the mod) | P set, then Q cleared (mod); on the crow's death, a Great One's Wisdom drops instead of the rune (game); picked up → 53508100 |
 | off | on | rune taken this playthrough before the mod | bridge: P set; no crow (game) |
-| on | off | later playthrough | the crow is there; on its death, no rune (engine), 1 Great One's Wisdom (mod), 53508100 |
+| on | off | later playthrough | Q cleared (mod); on the crow's death, a Great One's Wisdom drops instead of the rune (game); picked up → 53508100 |
 | on | on | already handled this playthrough | nothing; no crow |
 
-- **The branch is chosen when the event starts, on P**, never after the crow's death. If the engine set the lot flag
-  when the rune drops rather than when it is picked up, a test made at the death would read P on from the first
-  playthrough. P changes during a session only through the crow's lot, or through the event itself when the rune is
+- **The branch is chosen when the event starts, on P**, never after the crow's death. If the engine set the rune's
+  flag when it drops rather than when it is picked up, a test made at the death would read P on from the first
+  playthrough. P changes during a session only through the crow's loot, or through the event itself when the rune is
   worn, and the bridge ends the event.
+- **One item open at a time**: the event closes the Wisdom (Q) before its first wait, and opens it only once P has
+  closed the rune. On pickup, the engine sets the item's flag, the lot's, or both: the event waits for either, then
+  sets both.
 - **The worn rune**: Guidance (1) puts SpEffect 141000 on the player (GemeffectParam 1141000; Guidance (2) and (3)
   have 141001 and 141002). The game reads a rune's SpEffect on the player with `4:5` within a wait (common event 6815,
   League rune), so the mod reads it there too, not in a test at the event's start, which could run before the
   equipment applies its effects. It counts only while the crow lives: the engine chooses the drop at the death, from
-  the lot's flag. A rune put on after the kill does not count, so the dropped rune is picked up and no Wisdom comes on
-  top of it. Whether a Caryll rune's SpEffect is on the player as an oath rune's is **[inferred]**, to be confirmed
+  the items' flags. A rune put on after the kill does not count, so the dropped rune is picked up and no Wisdom comes
+  on top of it. Whether a Caryll rune's SpEffect is on the player as an oath rune's is **[inferred]**, to be confirmed
   in game by check 10.
 - **The host guard comes first**: `4:3` (the player is of type 0, the host) in condition group 15, then `1000:2` ends
   the event when that group is false. It is the game's own guard, 201 times in its events (common event 7100, lines 8
   and 9). A client's world flags are never read nor written.
-- Resting or reloading before the kill leaves 53508100 off: the crow stays and the event starts over, as in the game.
-- The event writes only P and 53508100, and gives only goods 1501 (`CrowEventTests`, on a model of the event run line
-  by line). Each instruction copies the layout of an instruction of the game, cited in `Events/EventCode.cs` and
+- Resting or reloading before the kill, or before picking up what dropped, leaves 53508100 off: the crow stays, or
+  comes back, and the event starts over, as in the game.
+- The event writes only P, Q and 53508100, and gives no item: the rune and the Wisdom drop from the crow's loot
+  (`CrowEventTests`, on a model of the event run line by line, for each way the engine may set its flags on
+  pickup). Each instruction copies the layout of an instruction of the game, cited in `Events/EventCode.cs` and
   checked byte for byte by `EventCodeTests`.
 
 ### Identifiers
@@ -78,57 +95,58 @@ WISDOM:
 |---|---|
 | bbmod package | `guidance-rune-fix` |
 | m35 events | `13509990-13509999` (13509990 used) |
-| Flags | `6730-6739` (P = 6730, the rest reserved) |
-| Game flag written | 53508100, only where the game would write it: rune taken, or lot replaced by the Wisdom |
-| Param field changed | `ItemLotParam` 11703510, `getItemFlagId` |
+| Flags | `6730-6739` (P = 6730, Q = 6731, the rest reserved) |
+| Game flag written | 53508100, only where the game would write it: the rune or the Wisdom picked up |
+| Param fields changed | `ItemLotParam` 11703510: `getItemFlagId01`, and item 2 (`lotItemId02`, `lotItemCategory02`, `lotItemBasePoint02`, `lotItemNum02`, `getItemFlagId02`) |
 | SpEffect read | 141000 (Guidance (1) worn), read only |
 
-P is free in the game files: no event argument, no event id or slot flag of a `2000:0` and no `*flag*` field of the
+P and Q are free in the game files: no event argument, no event id or slot flag of a `2000:0` and no `*flag*` field of the
 params falls in `6730-6739`; in the map files (MSB) of every map, chalice dungeons included, 6730 only appears as the
-index of an entry. It lies in the range of the game's global flags 6674 and 6813. New Game+ keeps 6813 **[seen by the
+index of an entry. They lie in the range of the game's global flags 6674 and 6813. New Game+ keeps 6813 **[seen by the
 player]**, and P with it **[inferred]**, to be confirmed in game by check 8.
 
 ## Safety
 
 - `GameCheck` refuses to build when the game differs from what the mod relies on: lot 11703510 (Guidance (1) alone,
-  weight 1000, quantity 1, flag 53508100), NpcParam 117351 (that lot alone), GemGenParam 104000 (Guidance's effect),
+  weight 1000, quantity 1, flag 53508100, no flag of its own on any item), NpcParam 117351 (that lot alone), GemGenParam 104000 (Guidance's effect),
   GemeffectParam 1141000 (SpEffect 141000, the one the event reads), goods 1501, the line of m35's event 0 that starts 13500450 with the crow and 53508100, event 13500450 instruction for
   instruction, no use of `6730-6739` in the events or the params, no event `13509990-13509999` in m35. Another version
   of the game, or a mod that changed these, gets an error and nothing is written.
 - The package goes through the bbmod merger. Merged on the game (tests on the dump): the game's m35 events stay byte
-  for byte as they were, event 0 gets one line more, and `gameparam` differs by the 4 bytes of that one field.
-- Uninstalling restores the game's files. P stays on in the save, unused by the game.
+  for byte as they were, event 0 gets one line more, and `gameparam` differs only by the six fields of the crow's
+  loot.
+- Uninstalling restores the game's files. P and Q stay in the save, unused by the game.
 
 ## Limits
 
 - **A Guidance (1) taken on an earlier playthrough without the mod is seen only when worn**: owning it is not
   testable (a rune is a generated gem; the game's possession tests know only weapons, armor, accessories and goods).
-  Equipped before the crow dies, it gets the Wisdom. Not equipped, the crow gives the rune one last time, then P
+  Equipped before the crow dies, it gets the Wisdom. Not equipped, the crow drops the rune one last time, then P
   remembers it. One taken in the current playthrough before the mod is caught by the bridge.
 - The two files go together. With the `gameparam` of another mod instead (another ready-to-use file that replaces it
-  too), the lot is flagged 53508100 again: the game's bug comes back, and after the bridge a later playthrough gives
-  both the rune and the Wisdom. Without the mod's m35 file, the engine still sets P but nothing sets 53508100: the crow
-  comes back and drops nothing. The tool merges both files together; `status` shows a merge that is no longer current.
+  too), the crow's loot is the game's again: the rune drops on every playthrough, the game's bug, without the Wisdom.
+  Without the mod's m35 file, both items are open and the rune almost always wins the draw (1000 against 1). The tool
+  merges both files together; `status` shows a merge that is no longer current.
 - In co-op, the crow's loot goes to the host, as in the game.
 - Patch 1.09 only. Seamless co-op: `<game>-mods` files win over the merge, as for every bbmod mod.
 
 ## Checked in game **[seen by the player]**
 
-Not yet checked in game. The release waits for the in-game checks below, played on copies of saves, under bbport then
-shadPS4; this section will list what was seen.
+Played under bbport, on copies of saves, the crow brought back by editing the save between two tries. Not yet played
+under shadPS4.
 
-| # | Situation | Expected |
-|---|---|---|
-| 1 | First kill of the crow (P off) | Guidance (1) drops and is picked up; then the crow is gone after a rest |
-| 2 | Rest or reload before the kill | The crow is still there |
-| 3 | Kill without picking up, then rest | As in the game: the crow is back and the rune drops again; P stays off |
-| 4 | Later playthrough (P on) | No rune drops; +1 Great One's Wisdom, with its notification; the crow is gone after a rest |
-| 5 | Save from before the mod, crow already killed this playthrough | After visiting the Research Hall, P is on (bridge) |
-| 6 | Uninstall | The game's behaviour is back, the save stays valid |
-| 7 | Co-op, as a client | Nothing for the client, as in the game |
-| 8 | New Game+ with P on | P is still on, then 4 |
-| 9 | Ludwig | Guidance (2) or Madman's Knowledge: unchanged |
-| 10 | P off, Guidance (1) equipped (taken on an earlier playthrough), crow alive | As 4: no rune drops, +1 Great One's Wisdom; P on. Equipped only after the kill: the dropped rune is picked up, no Wisdom |
+| # | Situation | Expected | Seen |
+|---|---|---|---|
+| 1 | First kill of the crow (P off) | Guidance (1) drops and is picked up, no Wisdom; then the crow is gone after a rest | bbport |
+| 2 | Rest or reload before the kill | The crow is still there | — |
+| 3 | Kill without picking up, then rest | As in the game: the crow is back and the rune drops again; P stays off | — |
+| 4 | Later playthrough (P on) | No rune drops: a Great One's Wisdom drops in its place and is picked up; the crow is gone after a rest | bbport, 2026-12-09: the Wisdom dropped and was picked up; P, Q and 53508100 on in the save |
+| 5 | Save from before the mod, crow already killed this playthrough | After visiting the Research Hall, P is on (bridge) | — |
+| 6 | Uninstall | The game's behaviour is back, the save stays valid | — |
+| 7 | Co-op, as a client | Nothing for the client, as in the game | — |
+| 8 | New Game+ with P on | P is still on, then 4 | — |
+| 9 | Ludwig | Guidance (2) or Madman's Knowledge: unchanged | — |
+| 10 | P off, Guidance (1) equipped (taken on an earlier playthrough), crow alive | As 4: the Wisdom drops, no rune; P on. Equipped only after the kill: the rune drops, no Wisdom | — |
 
 ## Command line
 

@@ -24,54 +24,70 @@ redonne la rune.
 
 Deux choses, rien d'autre du jeu :
 
-1. **Un champ de param.** `ItemLotParam[11703510].getItemFlagId` : 53508100 → **6730** (P), un drapeau global que le
-   mod réserve. Le moteur pose P quand la rune est ramassée, et ne redonne plus le lot une fois P allumé
-   **[déduit]** : c'est la règle du moteur pour tout lot à drapeau, à confirmer en jeu par les vérifications 3 et 4
-   ci-dessous.
+1. **Une ligne de param.** `ItemLotParam` 11703510, le butin du corbeau, reçoit un drapeau propre sur la rune et un
+   second objet :
+
+   | Champ | Jeu | Mod |
+   |---|---|---|
+   | `getItemFlagId01` (drapeau de la rune) | 0 (celui du lot, 53508100) | **6730** (P) |
+   | `lotItemId02`, `lotItemCategory02` | 0, 0 | 1501, 4 : objet, une Sagesse du Grand |
+   | `lotItemBasePoint02` (poids au tirage) | 0 | 1 (la rune garde 1000) |
+   | `lotItemNum02` | 0 | 1 |
+   | `getItemFlagId02` (drapeau de la Sagesse) | 0 | **6731** (Q) |
+
+   Le drapeau du lot reste 53508100. P et Q sont des drapeaux globaux que le mod réserve. Le moteur écarte du butin un
+   objet dont le drapeau est allumé **[vu par le joueur]**, et pose ce drapeau quand l'objet est ramassé : P marque
+   alors la rune comme obtenue, pour tous les cycles suivants.
 2. **Un événement.** L'événement m35 **13509990** (rest 1, comme 13500450), lancé par une ligne ajoutée à l'événement 0
-   de m35. Il tient le drapeau de carte 53508100 comme le jeu le ferait, pour que 13500450 éloigne toujours le corbeau
-   jusqu'à la fin du cycle, et donne une Sagesse du Grand (objet 1501) à la place de la rune :
+   de m35. Avant la mort du corbeau, il ouvre un objet du butin et ferme l'autre. Il tient le drapeau de carte
+   53508100 comme le jeu le ferait, pour que 13500450 éloigne toujours le corbeau jusqu'à la fin du cycle :
 
 ```
 hôte seul (4:3 + 1000:2, la garde d'hôte du jeu)     ; un client ne lit ni n'écrit rien
 si 53508100 allumé : poser P, fin                    ; pont : rune prise ce cycle avant le mod
 si P allumé : aller à SAGESSE                        ; rune obtenue à un cycle précédent
-attendre P                                           ; posé par le moteur au ramassage de la rune
+poser Q                                              ; premier exemplaire : Sagesse fermée, seule la rune peut tomber
+attendre P ou 53508100                               ; rune ramassée : le moteur pose l'un ou les deux
   ou le SpEffect 141000 sur le joueur, corbeau vivant   ; Soutien (1) portée : obtenue avant le mod
-si P allumé : poser 53508100, fin                    ; ramassée
-poser P                                              ; portée : P avant la mort du corbeau, le moteur ne donne rien
+si P ou 53508100 allumé : aller à PRIS               ; ramassée
+poser P                                              ; portée : rune fermée avant la mort du corbeau
 SAGESSE :
-    attendre la mort du corbeau                      ; P allumé : le moteur ne donne rien
-    donner l'objet 1501, autant que P vaut sur 1 bit ; 2003:43, P allumé : 1
-    poser 53508100, fin                              ; le corbeau s'en va, comme le jeu le compte
+    éteindre Q                                       ; Sagesse ouverte, rune fermée par P
+    attendre Q ou 53508100                           ; Sagesse tombée et ramassée
+PRIS :
+    poser P, poser 53508100, fin                     ; le corbeau s'en va, comme le jeu le compte
 ```
 
 | P | 53508100 | Situation | Résultat |
 |---|---|---|---|
-| éteint | éteint | premier exemplaire | la rune tombe (jeu) ; ramassée → P (moteur) → 53508100 (mod) → plus de corbeau après un rechargement |
-| éteint | éteint | Soutien (1) portée, corbeau vivant (prise à un cycle antérieur sans le mod) | P posé (mod) ; à la mort du corbeau, pas de rune (moteur), 1 Sagesse du Grand (mod), 53508100 |
+| éteint | éteint | premier exemplaire | Q posé (mod) ; la rune tombe (jeu) ; ramassée → P (moteur) → 53508100 (mod) → plus de corbeau après un rechargement |
+| éteint | éteint | Soutien (1) portée, corbeau vivant (prise à un cycle antérieur sans le mod) | P posé, puis Q éteint (mod) ; à la mort du corbeau, une Sagesse du Grand tombe à la place de la rune (jeu) ; ramassée → 53508100 |
 | éteint | allumé | rune prise ce cycle avant le mod | pont : P posé ; plus de corbeau (jeu) |
-| allumé | éteint | cycle suivant | le corbeau est là ; à sa mort, pas de rune (moteur), 1 Sagesse du Grand (mod), 53508100 |
+| allumé | éteint | cycle suivant | Q éteint (mod) ; à la mort du corbeau, une Sagesse du Grand tombe à la place de la rune (jeu) ; ramassée → 53508100 |
 | allumé | allumé | déjà traité ce cycle | rien ; plus de corbeau |
 
 - **La branche se choisit au démarrage de l'événement, sur P**, jamais après la mort du corbeau. Si le moteur posait
-  le drapeau de lot à la chute de la rune plutôt qu'au ramassage, un test fait à la mort lirait P allumé dès le premier
-  cycle. P ne change pendant une session que par le lot du corbeau, ou par l'événement lui-même quand la rune est
+  le drapeau de la rune à sa chute plutôt qu'au ramassage, un test fait à la mort lirait P allumé dès le premier
+  cycle. P ne change pendant une session que par le butin du corbeau, ou par l'événement lui-même quand la rune est
   portée, et le pont termine l'événement.
+- **Un seul objet ouvert à la fois** : l'événement ferme la Sagesse (Q) avant sa première attente, et ne l'ouvre
+  qu'une fois la rune fermée par P. Au ramassage, le moteur pose le drapeau de l'objet, celui du lot, ou les deux :
+  l'événement attend l'un ou l'autre, puis pose les deux.
 - **La rune portée** : Soutien (1) pose le SpEffect 141000 sur le joueur (GemeffectParam 1141000 ; Soutien (2) et (3)
   ont 141001 et 141002). Le jeu lit le SpEffect d'une rune sur le joueur par `4:5`, dans une attente (événement commun
   6815, rune de la Ligue). Le mod le lit donc là aussi, et non dans un test au démarrage de l'événement, qui pourrait
   passer avant que l'équipement ne pose ses effets. Elle ne compte que tant que le corbeau vit : le moteur choisit le
-  butin à la mort, sur le drapeau du lot. Une rune équipée après la mort ne compte pas : la rune tombée se ramasse,
-  sans Sagesse en plus. Que le SpEffect d'une rune de Caryll soit sur le joueur comme celui d'une rune de serment est
+  butin à la mort, sur les drapeaux des objets. Une rune équipée après la mort ne compte pas : la rune tombée se
+  ramasse, sans Sagesse en plus. Que le SpEffect d'une rune de Caryll soit sur le joueur comme celui d'une rune de serment est
   **[déduit]**, à confirmer en jeu par la vérification 10.
 - **La garde d'hôte vient en premier** : `4:3` (le joueur est de type 0, l'hôte) dans le groupe de conditions 15, puis
   `1000:2` termine l'événement quand ce groupe est faux. C'est la garde du jeu, 201 fois dans ses événements
   (événement commun 7100, lignes 8 et 9). Les drapeaux du monde d'un client ne sont jamais lus ni écrits.
-- Un repos ou un rechargement avant la mort laisse 53508100 éteint : le corbeau reste et l'événement repart, comme
-  dans le jeu.
-- L'événement n'écrit que P et 53508100, et ne donne que l'objet 1501 (`CrowEventTests`, sur un modèle de l'événement
-  exécuté ligne à ligne). Chaque instruction copie l'encodage d'une instruction du jeu, citée dans
+- Un repos ou un rechargement avant la mort, ou avant de ramasser ce qui est tombé, laisse 53508100 éteint : le
+  corbeau reste, ou revient, et l'événement repart, comme dans le jeu.
+- L'événement n'écrit que P, Q et 53508100, et ne donne aucun objet : la rune et la Sagesse tombent du butin du
+  corbeau (`CrowEventTests`, sur un modèle de l'événement exécuté ligne à ligne, pour chaque façon dont le moteur
+  peut poser ses drapeaux au ramassage). Chaque instruction copie l'encodage d'une instruction du jeu, citée dans
   `Events/EventCode.cs` et vérifiée octet par octet par `EventCodeTests`.
 
 ### Identifiants
@@ -80,61 +96,61 @@ SAGESSE :
 |---|---|
 | Paquet bbmod | `guidance-rune-fix` |
 | Événements m35 | `13509990-13509999` (13509990 utilisé) |
-| Drapeaux | `6730-6739` (P = 6730, le reste réservé) |
-| Drapeau du jeu écrit | 53508100, seulement là où le jeu l'écrirait : rune prise, ou lot remplacé par la Sagesse |
-| Champ de param modifié | `ItemLotParam` 11703510, `getItemFlagId` |
+| Drapeaux | `6730-6739` (P = 6730, Q = 6731, le reste réservé) |
+| Drapeau du jeu écrit | 53508100, seulement là où le jeu l'écrirait : rune ou Sagesse ramassée |
+| Champs de param modifiés | `ItemLotParam` 11703510 : `getItemFlagId01`, et l'objet 2 (`lotItemId02`, `lotItemCategory02`, `lotItemBasePoint02`, `lotItemNum02`, `getItemFlagId02`) |
 | SpEffect lu | 141000 (Soutien (1) portée), en lecture seule |
 
-P est libre dans les fichiers du jeu : aucun argument d'événement, aucun numéro d'événement ni drapeau d'emplacement
+P et Q sont libres dans les fichiers du jeu : aucun argument d'événement, aucun numéro d'événement ni drapeau d'emplacement
 d'un `2000:0` et aucun champ `*flag*` des params ne tombe dans `6730-6739` ; dans les fichiers de carte (MSB) de
-toutes les cartes, donjons calice compris, 6730 n'apparaît que comme index d'une entrée. Il est dans la plage des
+toutes les cartes, donjons calice compris, 6730 n'apparaît que comme index d'une entrée. Ils sont dans la plage des
 drapeaux globaux du jeu 6674 et 6813. Le NG+ conserve 6813 **[vu par le joueur]**, et P avec lui **[déduit]**, à
 confirmer en jeu par la vérification 8.
 
 ## Sécurité
 
 - `GameCheck` refuse de construire si le jeu diffère de ce sur quoi le mod s'appuie : lot 11703510 (Soutien (1) seul,
-  poids 1000, quantité 1, drapeau 53508100), NpcParam 117351 (ce lot seul), GemGenParam 104000 (l'effet de Soutien),
+  poids 1000, quantité 1, drapeau 53508100, aucun objet à drapeau propre), NpcParam 117351 (ce lot seul), GemGenParam 104000 (l'effet de Soutien),
   GemeffectParam 1141000 (SpEffect 141000, celui que l'événement lit), l'objet 1501, la ligne de l'événement 0 de m35 qui lance 13500450 avec le corbeau et 53508100, l'événement 13500450
   instruction pour instruction, aucun usage de `6730-6739` dans les événements ni les params, aucun événement
   `13509990-13509999` dans m35. Une autre version du jeu, ou un mod qui a changé ces éléments, reçoit une erreur et
   rien n'est écrit.
 - Le paquet passe par le fusionneur bbmod. Fusionné sur le jeu (tests sur le dump) : les événements du jeu dans m35
-  restent identiques octet pour octet, l'événement 0 gagne une ligne, et `gameparam` ne diffère que des 4 octets de ce
-  seul champ.
-- La désinstallation rétablit les fichiers du jeu. P reste allumé dans la sauvegarde, sans usage pour le jeu.
+  restent identiques octet pour octet, l'événement 0 gagne une ligne, et `gameparam` ne diffère que des six champs du
+  butin du corbeau.
+- La désinstallation rétablit les fichiers du jeu. P et Q restent dans la sauvegarde, sans usage pour le jeu.
 
 ## Limites
 
 - **Une rune Soutien (1) obtenue dans un cycle antérieur sans le mod ne se voit que portée** : la posséder n'est pas
   testable (une rune est une gemme générée ; les tests de possession du jeu ne connaissent qu'armes, armures,
-  accessoires et objets). Équipée avant la mort du corbeau, elle vaut la Sagesse. Non équipée, le corbeau la redonne
-  une dernière fois, puis P s'en souvient. Une rune prise dans le cycle en cours avant le mod est rattrapée par le pont.
+  accessoires et objets). Équipée avant la mort du corbeau, elle vaut la Sagesse. Non équipée, le corbeau la fait
+  retomber une dernière fois, puis P s'en souvient. Une rune prise dans le cycle en cours avant le mod est rattrapée par le pont.
 - Les deux fichiers vont ensemble. Avec le `gameparam` d'un autre mod à la place (un autre fichier prêt à l'emploi qui
-  le remplace aussi), le lot reprend le drapeau 53508100 : le bug du jeu revient, et après le pont, un cycle suivant
-  donne la rune et la Sagesse. Sans le fichier m35 du mod, le moteur pose toujours P mais rien ne pose 53508100 : le
-  corbeau revient et ne donne rien. L'outil fusionne les deux fichiers ensemble ; `status` signale une fusion périmée.
+  le remplace aussi), le butin du corbeau redevient celui du jeu : la rune retombe à chaque cycle, le bug du jeu, sans
+  Sagesse. Sans le fichier m35 du mod, les deux objets sont ouverts et la rune l'emporte presque toujours au tirage
+  (1000 contre 1). L'outil fusionne les deux fichiers ensemble ; `status` signale une fusion périmée.
 - En co-op, le butin du corbeau revient à l'hôte, comme dans le jeu.
 - Version 1.09 seulement. Seamless co-op : les fichiers de `<jeu>-mods` l'emportent sur la fusion, comme pour tout mod
   bbmod.
 
 ## Vérifié en jeu **[vu par le joueur]**
 
-Pas encore vérifié en jeu. La release attend la recette ci-dessous, jouée sur des copies de sauvegardes, sous bbport
-puis shadPS4 ; cette section listera ce qui a été vu.
+Jouée sous bbport, sur des copies de sauvegardes, le corbeau remis par édition de la sauvegarde entre deux essais. Pas
+encore jouée sous shadPS4.
 
-| # | Situation | Attendu |
-|---|---|---|
-| 1 | Première mort du corbeau (P éteint) | La rune Soutien (1) tombe et se ramasse ; ensuite, plus de corbeau après un repos |
-| 2 | Repos ou rechargement avant de le tuer | Le corbeau est toujours là |
-| 3 | Le tuer sans ramasser, puis se reposer | Comme le jeu : le corbeau revient et la rune retombe ; P reste éteint |
-| 4 | Cycle suivant (P allumé) | Aucune rune ne tombe ; +1 Sagesse du Grand, avec sa notification ; plus de corbeau après un repos |
-| 5 | Sauvegarde d'avant le mod, corbeau déjà tué ce cycle | Après un passage aux Laboratoires, P est allumé (pont) |
-| 6 | Désinstallation | Le comportement du jeu revient, la sauvegarde reste valide |
-| 7 | Co-op, en client | Rien pour le client, comme dans le jeu |
-| 8 | NG+ avec P allumé | P toujours allumé, puis 4 |
-| 9 | Ludwig | Soutien (2) ou Savoir de dément : inchangé |
-| 10 | P éteint, Soutien (1) équipée (prise à un cycle antérieur), corbeau vivant | Comme 4 : aucune rune ne tombe, +1 Sagesse du Grand ; P allumé. Équipée seulement après la mort : la rune tombée se ramasse, pas de Sagesse |
+| # | Situation | Attendu | Vu |
+|---|---|---|---|
+| 1 | Première mort du corbeau (P éteint) | La rune Soutien (1) tombe et se ramasse, sans Sagesse ; ensuite, plus de corbeau après un repos | bbport |
+| 2 | Repos ou rechargement avant de le tuer | Le corbeau est toujours là | — |
+| 3 | Le tuer sans ramasser, puis se reposer | Comme le jeu : le corbeau revient et la rune retombe ; P reste éteint | — |
+| 4 | Cycle suivant (P allumé) | Aucune rune ne tombe : une Sagesse du Grand tombe à sa place et se ramasse ; plus de corbeau après un repos | bbport, 2026-12-09 : la Sagesse est tombée et s'est ramassée ; P, Q et 53508100 allumés dans la sauvegarde |
+| 5 | Sauvegarde d'avant le mod, corbeau déjà tué ce cycle | Après un passage aux Laboratoires, P est allumé (pont) | — |
+| 6 | Désinstallation | Le comportement du jeu revient, la sauvegarde reste valide | — |
+| 7 | Co-op, en client | Rien pour le client, comme dans le jeu | — |
+| 8 | NG+ avec P allumé | P toujours allumé, puis 4 | — |
+| 9 | Ludwig | Soutien (2) ou Savoir de dément : inchangé | — |
+| 10 | P éteint, Soutien (1) équipée (prise à un cycle antérieur), corbeau vivant | Comme 4 : la Sagesse tombe, pas de rune ; P allumé. Équipée seulement après la mort : la rune tombe, pas de Sagesse | — |
 
 ## Ligne de commande
 

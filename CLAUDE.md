@@ -9,21 +9,24 @@ Mod Bloodborne (PS4 1.09, bbport en ligne et shadPS4).
 - **Livraison** : standard bbmod, paquet `guidance-rune-fix` fusionné dans `zz-bbmod`, généré par un outil C#
   (`bb-guidance-rune-fix`) depuis les fichiers que le jeu charge.
 
-**État : code, tests, CI et docs posés ; recette en jeu (R1-R10, `docs/SPEC.md` § 8) à jouer avant la 1.0.0.** La
-référence est `docs/SPEC.md` : faits, conception, identifiants, tests, recette, structure, workflow. La modifier avant
-de dévier. Ne pas fusionner sur `main` avant la recette : `<Version>1.0.0</Version>` y publie la release.
+**État : 1.0.0 publiée le 2026-12-09, option C (la Sagesse tombe au sol, `docs/SPEC.md` § 3.8) ; vu en jeu sous
+bbport : premier kill et cycle suivant. Le reste de la recette (§ 8) reste à jouer.** La référence est `docs/SPEC.md` :
+faits, conception, identifiants, tests, recette, structure, workflow. La modifier avant de dévier. Une `<Version>`
+nouvelle arrivée sur `main` publie la release.
 
 ## Invariants
 
-- **Le paquet ne modifie du jeu qu'un champ** : `ItemLotParam[11703510].getItemFlagId` (53508100 → P). Il ajoute
-  l'événement m35 13509990, lancé par une ligne ajoutée à l'événement 0 de m35. Il ne modifie jamais un événement du
+- **Le paquet ne modifie du jeu qu'une ligne de param** : `ItemLotParam` 11703510, six champs (`getItemFlagId01` = P ;
+  emplacement 2 = Sagesse du Grand, poids 1, drapeau Q ; `docs/SPEC.md` § 3.8). `getItemFlagId` reste 53508100. Il
+  ajoute l'événement m35 13509990, lancé par une ligne ajoutée à l'événement 0 de m35. Il ne modifie jamais un événement du
   jeu : bbmod l'interdit.
-- **L'événement n'écrit que P et 53508100, et ne donne que l'objet 1501** (test `CrowEventTests`). Il choisit sa branche
+- **L'événement n'écrit que P, Q et 53508100, et ne donne rien** : la rune et la Sagesse tombent du lot, un seul
+  emplacement ouvert à la fois (test `CrowEventTests`). Il choisit sa branche
   au démarrage, sur P. Le premier exemplaire ne bascule vers la Sagesse que sur la rune portée (SpEffect 141000, lu
   dans l'attente), corbeau vivant : jamais après la mort du corbeau (`docs/SPEC.md` § 3.2).
 - **Identifiants**, dans `src/GuidanceRuneFix/ModIds.cs` :
   - événements `13509990-13509999` ;
-  - drapeaux `6730-6739` (P = 6730).
+  - drapeaux `6730-6739` (P = 6730, Q = 6731).
 
   Les inscrire au registre bbmod dans le worktree `..\bloodborne-formats-worktrees\registre-guidance-rune-fix`. Ne pas
   pousser le sous-module sans accord.
@@ -31,7 +34,7 @@ de dévier. Ne pas fusionner sur `main` avant la recette : `<Version>1.0.0</Vers
 - **Instructions d'événement** : recopier l'encodage d'une instruction du jeu et le citer (`Events/EventCode.cs`, test
   `EventCodeTests`, sources au § 5 de la spec).
 - **Points de décision à remonter à l'utilisateur**, jamais tranchés seuls :
-  - don de la Sagesse silencieux ou en échec (§ 3.3) ;
+  - Sagesse qui ne tombe pas, ou rune et Sagesse ensemble (§ 3.8) ;
   - échec de R3 ou de R4 (passage à l'option A), de R8 (P ne survit pas au NG+), ou de R10 (rune portée non vue) ;
   - toute extension du standard bbmod (version 2, ajout de lignes de param).
 - **Ne jamais versionner** de fichier du jeu, d'extrait binaire ni de sortie générée.

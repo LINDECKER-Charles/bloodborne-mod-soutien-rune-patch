@@ -3,16 +3,16 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2026-12-06
+## [1.0.0] - 2026-12-09
 
 First public release.
 
 ### Fixed
 
-- The Carrion Crow of the Research Hall gives Guidance (1) once per save. On later playthroughs (NG+), it gives a Great
-  One's Wisdom instead, the way the game already turns a repeat of Ludwig's Guidance into insight. A rune taken in the
-  current playthrough before the mod is remembered. One taken on an earlier playthrough before the mod counts when it
-  is equipped before the crow dies: the crow then gives the Wisdom.
+- The Carrion Crow of the Research Hall drops Guidance (1) once per save. On later playthroughs (NG+), it drops a Great
+  One's Wisdom in its place, picked up like the rune, the way the game already turns a repeat of Ludwig's Guidance into
+  insight. A rune taken in the current playthrough before the mod is remembered. One taken on an earlier playthrough
+  before the mod counts when it is equipped before the crow dies: the crow then drops the Wisdom.
 
 ### Added
 

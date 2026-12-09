@@ -18,10 +18,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-dbd9d5?labelColor=131718" alt="License: MIT"></a>
 </p>
 
-<p align="center"><img src="docs/images/banner.png" alt="Guidance Rune Fix — the Carrion Crow of the Research Hall gives Guidance (1) once per save" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="Guidance Rune Fix — the Carrion Crow of the Research Hall drops Guidance (1) once per save" width="100%"></p>
 
 <p align="center">
-  The Carrion Crow of the Research Hall gives Guidance (1) once per save.<br>
+  The Carrion Crow of the Research Hall drops Guidance (1) once per save.<br>
   <b>On later playthroughs, a Great One's Wisdom instead.</b>
 </p>
 
@@ -29,17 +29,18 @@
 
 In the game, the Carrion Crow of the Research Hall drops the Caryll rune Guidance (1) on every playthrough, even when
 you already got it: its loot is tied to a flag that New Game+ clears. Elsewhere the game turns a rune already obtained
-into insight (Ludwig's Guidance (2) becomes a Madman's Knowledge). With the mod, the crow gives Guidance (1) **the first
-time** you kill it in a save, as in the game; on **every later playthrough** it gives **a Great One's Wisdom** instead.
-Already got the rune before installing the mod? **Equip it** before killing the crow: it gives the Wisdom right away.
+into insight (Ludwig's Guidance (2) becomes a Madman's Knowledge). With the mod, the crow drops Guidance (1) **the first
+time** you kill it in a save, as in the game; on **every later playthrough** it drops **a Great One's Wisdom** in its
+place, picked up like the rune. Already got the rune before installing the mod? **Equip it** before killing the crow:
+it drops the Wisdom right away.
 
-It changes one field of the game's params (the flag of the crow's loot) and adds one event to the Research Hall, so it
-stays active online under bbport. The tool ships it as a
+It changes one row of the game's params (the crow's loot, which gains the Wisdom) and adds one event to the Research
+Hall, so it stays active online under bbport. The tool ships it as a
 [bbmod](https://github.com/LINDECKER-Charles/bloodborne-formats/blob/main/docs/bbmod/STANDARD.md) package: merged with
 your other bbmod mods into `zz-bbmod`, on top of the files the game loads, instead of replacing them.
 
-> Not yet confirmed in game: the in-game checks are listed in the
-> [technical sheet](docs/TECHNICAL.md#checked-in-game-seen-by-the-player).
+> Seen in game under bbport: the rune on the first kill, the Wisdom on a later playthrough. The other in-game checks
+> are listed in the [technical sheet](docs/TECHNICAL.md#checked-in-game-seen-by-the-player).
 
 ## Install
 
@@ -102,7 +103,7 @@ The game's behaviour comes back and your save stays valid.
   <tr>
     <td width="50%" valign="top"><b>An earlier playthrough</b><br>A Guidance (1) taken on an earlier playthrough
     without the mod leaves no trace the mod can read, unless you wear it: equipped before you kill the crow, it gets you
-    the Wisdom. Not equipped, the crow gives the rune one last time, then the mod remembers it. One taken in the
+    the Wisdom. Not equipped, the crow drops the rune one last time, then the mod remembers it. One taken in the
     current playthrough before the mod is remembered.</td>
     <td width="50%" valign="top"><b>Online</b><br>Only local game files change, nothing is sent to the server. No
     executable patch. In co-op, the crow's loot goes to the host, as in the game.</td>

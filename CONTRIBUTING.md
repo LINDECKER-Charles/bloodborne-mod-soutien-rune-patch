@@ -12,11 +12,12 @@ Issues and pull requests are welcome: bug reports and ideas. Report a bug with t
   release and on Nexus Mods (the only file of its page).
 - Tests that need the game read it from `BB_GAME_DIR` or `local.settings.json` and are skipped without it, so CI
   never needs game files.
-- The mod changes one param field (`ItemLotParam[11703510].getItemFlagId`) and adds one event, through the
+- The mod changes one param row (`ItemLotParam` 11703510: a flag of its own on the rune, and a Great One's Wisdom as
+  a second item) and adds one event, through the
   [bbmod](https://github.com/LINDECKER-Charles/bloodborne-formats/blob/main/docs/bbmod/STANDARD.md) merger: it never
-  changes an event of the game. Its event writes only its flag 6730 and the crow's lot flag 53508100, and gives only a
-  Great One's Wisdom (`CrowEventTests`). Each instruction it writes copies the layout of an instruction of the game
-  (`EventCodeTests`).
+  changes an event of the game. Its event writes only its flags 6730 and 6731 and the crow's lot flag 53508100, and
+  gives no item: the rune and the Wisdom drop from the crow's loot (`CrowEventTests`). Each instruction it writes
+  copies the layout of an instruction of the game (`EventCodeTests`).
 - `GameCheck` refuses to build when the game differs from what the mod relies on: change it together with the mod.
 - The design lives in [docs/SPEC.md](docs/SPEC.md) (in French): change it before departing from it.
 - **Security issues are reported privately**, never in a public issue: see [SECURITY.md](SECURITY.md).
