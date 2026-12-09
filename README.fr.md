@@ -39,9 +39,6 @@ Laboratoires : il reste actif en ligne sous bbport. L'outil le livre sous forme 
 [bbmod](https://github.com/LINDECKER-Charles/bloodborne-formats/blob/main/docs/bbmod/STANDARD.md) : fusionné avec tes
 autres mods bbmod dans `zz-bbmod`, par-dessus les fichiers que le jeu charge, au lieu de les remplacer.
 
-> Vu en jeu sous bbport : la rune au premier kill, la Sagesse à un cycle suivant. Le reste de la recette est listé dans
-> la [fiche technique](docs/TECHNICAL.fr.md#vérifié-en-jeu-vu-par-le-joueur).
-
 ## Installer
 
 <p align="center"><img src="docs/images/install.png" alt="Deux façons d'installer : prêt à l'emploi depuis GitHub ou Nexus Mods, ou avec l'outil depuis GitHub" width="100%"></p>
@@ -122,7 +119,7 @@ Le comportement du jeu revient et ta sauvegarde reste valide.
 
 ## Fiche technique
 
-Fonctionnement, contrôles de sécurité et limites, recette en jeu, ligne de commande et développement :
+Fonctionnement, comportement en jeu, contrôles de sécurité et limites, ligne de commande et développement :
 **[docs/TECHNICAL.fr.md](docs/TECHNICAL.fr.md)**.
 
 ---
