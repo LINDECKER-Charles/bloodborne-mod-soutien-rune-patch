@@ -36,8 +36,9 @@ Deux choses, rien d'autre du jeu :
    | `getItemFlagId02` (drapeau de la Sagesse) | 0 | **6731** (Q) |
 
    Le drapeau du lot reste 53508100. P et Q sont des drapeaux globaux que le mod réserve. Le moteur écarte du butin un
-   objet dont le drapeau est allumé **[vu par le joueur]**, et pose ce drapeau quand l'objet est ramassé : P marque
-   alors la rune comme obtenue, pour tous les cycles suivants.
+   objet dont le drapeau est allumé, et pose le drapeau de l'objet tombé **[vu par le joueur]** ; qu'il le pose au
+   ramassage, et non à la chute, est **[déduit]**, à confirmer en jeu par la vérification 3. P marque alors la rune
+   comme obtenue, pour tous les cycles suivants.
 2. **Un événement.** L'événement m35 **13509990** (rest 1, comme 13500450), lancé par une ligne ajoutée à l'événement 0
    de m35. Avant la mort du corbeau, il ouvre un objet du butin et ferme l'autre. Il tient le drapeau de carte
    53508100 comme le jeu le ferait, pour que 13500450 éloigne toujours le corbeau jusqu'à la fin du cycle :
