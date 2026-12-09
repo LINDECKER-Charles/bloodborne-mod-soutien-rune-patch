@@ -216,19 +216,17 @@ Brouillon créé le 2026-12-06 : <https://www.nexusmods.com/bloodborne/mods/867>
 
 | Onglet | Saisi |
 |---|---|
-| General | nom, `summary.txt`, catégorie *Gameplay*, version `1.0.0`, `description.bbcode` (15 105 caractères ; l'éditeur en compte 15 237 une fois `[*]` normalisé), langue *English*, tags *Bug Fixes*, *Gameplay*, *Quality of Life* |
+| General | nom, `summary.txt`, catégorie *Gameplay*, version `1.0.0`, `description.bbcode` (15 739 caractères ; l'éditeur en compte 15 876 une fois `[*]` normalisé ; repris le 2026-12-09 pour la Sagesse tombée au sol), langue *English*, tags *Bug Fixes*, *Gameplay*, *Quality of Life* |
 | Media | en-tête (bande de `cover.png`) ; galerie `cover.png` (vignette), `banner.png`, `how-it-works.png`, `install.png` |
-| Files | rien : aucun fichier n'existe encore |
-| Requirements | rien : ils se posent sur le fichier |
+| Files | 2026-12-09 : `bb-guidance-rune-fix-1.0.0-ready-1.09.zip`, l'asset de la release `v1.0.0` (SHA-256 vérifié), *Main*, principal, version `1.0.0`, `ready-description.txt`, changelog de la 1.0.0 (5 lignes). *File ID* 8562009, *Unique Mod ID* 11630771438435, reportés dans `release/nexus.json` |
+| Requirements | rien : la recherche *File-to-file* ne propose pas le DLC *The Old Hunters* (seulement des mods) |
 | Permissions | *No (all content is mine)*, crédits ci-dessus, *Use recommended settings* |
 
 Reste au mainteneur :
 
 1. *Generative AI usage* (onglet General, obligatoire) : le seul champ requis encore vide de cet onglet.
-2. Une fois la release `v1.0.0` et le fichier prêt à l'emploi construits : *Add file* ([Fichiers](#fichiers)), puis le
-   DLC *The Old Hunters* en prérequis du fichier, puis `release/nexus.json`.
-3. Les points de [Avant de publier](#avant-de-publier), dont les images de la description, qui restent cassées tant
-   que `docs/images/*.png` n'est pas sur `main`.
+2. Le DLC *The Old Hunters* en prérequis, s'il se trouve (*Mod requirements (legacy)* ?) : facultatif.
+3. Les points de [Avant de publier](#avant-de-publier). Les images de la description sont sur `main` depuis la 1.0.0.
 4. Prévisualiser (*View mod*), puis *Publish*.
 
 Toute retouche de `summary.txt`, `description.bbcode` ou des images se reporte à la main sur le brouillon.
