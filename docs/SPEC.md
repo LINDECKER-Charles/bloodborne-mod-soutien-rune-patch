@@ -1,7 +1,8 @@
 # Spec technique — Guidance Rune Fix (correctif de la rune Soutien)
 
-Statut : **spec posée le 2026-12-06, code écrit le 2026-12-06, recette en jeu (§ 8) à jouer.** Destinataires : l'agent de développement (§ 10.1) et l'agent
-visuels / Nexus (§ 10.2). Jeu cible : Bloodborne CUSA03173, patch 1.09 (DLC The Old Hunters inclus), bbport et
+Statut : **spec posée le 2026-12-06, code écrit le 2026-12-06. Amendée le 2026-12-09 : la Sagesse du Grand tombe au
+sol (option C, § 3.8), vue en jeu sous bbport (C1) ; reste de la recette (§ 8) à jouer.** Destinataires : l'agent de
+développement (§ 10.1) et l'agent visuels / Nexus (§ 10.2). Jeu cible : Bloodborne CUSA03173, patch 1.09 (DLC The Old Hunters inclus), bbport et
 shadPS4.
 
 Étiquettes :
@@ -22,7 +23,8 @@ une rune déjà obtenue par de la lucidité : c'est un oubli des développeurs.
 - La **première fois** que le joueur tue ce corbeau dans une sauvegarde, il reçoit la rune Soutien (1), comme dans le
   jeu.
 - **Ensuite**, à tous les cycles suivants, le corbeau donne **une Sagesse du Grand** (objet 1501, *Great One's Wisdom*)
-  à la place.
+  à la place. Elle **tombe au sol et se ramasse**, comme la rune [décision du 2026-12-09, utilisateur] : le don
+  direct de la première version est silencieux (R4, § 3.8).
 - Le choix de la Sagesse du Grand est celui de l'utilisateur. Pour la rune Soutien (2) de Ludwig, le jeu donne un
   **Savoir de dément** (1500, § 2.4). L'objet est une constante unique (`GameIds.Replacement`), mais on ne le change
   pas sans accord.
@@ -149,7 +151,8 @@ obtenue.
 | **B. Re-clé du lot** | `ItemLotParam[11703510].getItemFlagId` : 53508100 → **P**, drapeau persistant du mod. Le moteur pose P au ramassage de la rune et ne redonne plus le lot. Un événement de m35 refait la tenue de 53508100 et donne la Sagesse | **Recommandée** |
 | A. Miroir de Ludwig | `NpcParam[117351].itemLotId_1` → -1. À la mort du corbeau, un événement donne `2003:4 11703510` ou la Sagesse selon P, et pose P | Repli si B échoue en recette (R4) |
 | Événements seuls | Allumer 53508100 pour couper le butin du moteur | Rejetée : 13500450 se termine et fait disparaître le corbeau au rechargement suivant, sans récompense |
-| Poids des emplacements de lot | Rune avec un drapeau d'emplacement, Sagesse en second emplacement | Rejetée : tirage non déterministe, la Sagesse pourrait tomber au premier cycle |
+| Poids des emplacements de lot | Rune avec un drapeau d'emplacement, Sagesse en second emplacement | Rejetée : tirage non déterministe, la Sagesse pourrait tomber au premier cycle. **Repris le 2026-12-09 en option C** (§ 3.8) : l'événement ferme l'emplacement de la Sagesse au premier cycle |
+| **C. Deux emplacements à drapeaux propres** | Rune (drapeau d'emplacement P) et Sagesse (drapeau d'emplacement Q) dans le lot 11703510 ; l'événement ouvre ou ferme Q au démarrage | **Retenue le 2026-12-09** (§ 3.8), remplace le don direct de B |
 | Test de possession | `3:16` sur la gemme | Rejetée (§ 2.6) |
 | Rune portée | `4:5` : SpEffect 141000 sur le joueur pendant que le corbeau vit ⇒ P | **Retenue, en complément de B** (§ 3.2) : seule trace lisible d'une rune prise sans le mod à un cycle antérieur |
 | Numéro de cycle (`3:17`) | NG+ ⇒ Sagesse | Rejetée : un joueur qui n'a pas tué le corbeau en NG perdrait la rune |
@@ -165,6 +168,10 @@ obtenue.
   jeu ne l'exerce pas pour ce corbeau, qui disparaît avant : R4 doit le vérifier.
 
 ### 3.2 Option B en détail
+
+> **Remplacé en partie le 2026-12-09** : le point 1 du paquet, l'étape 5 de l'événement (don par `2003:43`) et la table
+> d'états sont refaits par l'option C (§ 3.8), qui fait foi. La garde d'hôte, le pont, le choix de la branche au
+> démarrage et la rune portée restent tels que décrits ici.
 
 **Paquet bbmod `guidance-rune-fix`** :
 
@@ -237,6 +244,9 @@ comportement du jeu.
 
 ### 3.3 Don de la Sagesse du Grand [à vérifier en jeu]
 
+> **Tranché le 2026-12-09** (R4) : don reçu (1 → 2) mais **silencieux**. L'utilisateur ne veut ni message ajouté ni don
+> direct : la Sagesse doit tomber au sol. Option C, § 3.8.
+
 - Mécanisme retenu : `2003:43` de type 3 (objet), id 1501, valeur d'événement = P sur 1 bit. Dans cette branche, P est
   allumé, donc la quantité vaut 1, sans aucun autre drapeau.
 - R4 doit établir trois choses :
@@ -306,8 +316,105 @@ Le bloc `721009xx` est plein (§ 2.6) et sa survie au NG+ est inconnue : écart�
 | `gameparam` (écrasé par un autre mod prêt à l'emploi) | Lot remis sur 53508100 : le bug du jeu revient. Après le pont, un cycle suivant donne rune **et** Sagesse | `status` : base changée, fusion périmée |
 | `m35` emevd | Le moteur pose P, mais personne ne pose 53508100 : le corbeau revient sans rien donner. Ni doublon, ni rune perdue | idem |
 
+> **Option C (§ 3.8)** : `gameparam` perdu, le lot du jeu revient, sans Sagesse, donc sans doublon. Événement perdu :
+> les deux emplacements sont ouverts et la rune l'emporte (poids 1000 contre 1).
+
 L'outil fusionne les deux fichiers ensemble. Le fichier prêt à l'emploi les livre ensemble, et son README dit qu'ils ne
 se séparent pas.
+
+### 3.8 Option C : la Sagesse tombe au sol (amendement du 2026-12-09)
+
+**Décision [utilisateur, 2026-12-09].** R4 a donné la Sagesse (1 → 2), sans notification. Le corbeau doit la faire
+**tomber au sol**, à la place de la rune, et non la donner directement. Le don direct (`2003:43`) disparaît.
+
+**Faits [vérifié, params et PARAMDEF 1.09].**
+
+- `ItemLotParam` a, en plus du drapeau du lot `getItemFlagId`, un drapeau par emplacement : `getItemFlagId01-08` (s32).
+  Le PARAMDEF le décrit comme « drapeau d'acquisition propre, 0 : celui du lot » (別ザクザクフラグID, 取得済みフラグ…
+  (0:共通使用)).
+- Aucune des 9 720 lignes du jeu ne s'en sert. Son effet sur le tirage n'est pas observé : **[à vérifier en jeu,
+  bloquant]** (C1, C2).
+- Les champs touchés sont des entiers simples : `lotItemId02` et `lotItemCategory02` (s32), `lotItemBasePoint02`
+  (u16, 0-2000), `lotItemNum02` (u8), `getItemFlagId01-02` (s32). Ils restent dans bbmod v1 (§ 2.6).
+- Les lots du jeu qui donnent 1501 : catégorie 4, quantité 1.
+
+**Paquet.**
+
+1. `param` : `ItemLotParam` 11703510, six champs ; `getItemFlagId` reste 53508100 (celui du jeu) :
+
+   | Champ | Jeu | Mod |
+   |---|---|---|
+   | `getItemFlagId01` | 0 (celui du lot) | P (6730) |
+   | `lotItemId02` | 0 | 1501 |
+   | `lotItemCategory02` | 0 | 4 (objet) |
+   | `lotItemBasePoint02` | 0 | 1 |
+   | `lotItemNum02` | 0 | 1 |
+   | `getItemFlagId02` | 0 | Q (6731) |
+
+2. `emevd` : l'événement 13509990, refait ci-dessous. Il ne donne plus rien.
+
+**Poids 1 pour la Sagesse, 1000 pour la rune.** Si le moteur retire du tirage un emplacement dont le drapeau est allumé,
+le poids ne compte pas : un seul emplacement reste ouvert, il tombe. S'il le compte comme « rien », la Sagesse seule
+tomberait une fois sur 1001, et la rune seule toujours. S'il ignore ces drapeaux, la rune tombe. Un seul kill
+distingue les trois cas (C1). Si l'événement manque (§ 3.7), les deux emplacements sont ouverts : la rune l'emporte.
+
+**Événement 13509990** (rest 1). Il écrit P, Q et 53508100, et ne donne rien :
+
+```
+garde d'hôte (4:3 + 1000:2)
+si 53508100 allumé : poser P ; fin              ; pont, inchangé
+si P allumé : aller à Sagesse                   ; branche choisie au démarrage
+poser Q                                         ; 1er exemplaire : emplacement de la Sagesse fermé, la rune seule peut tomber
+attendre P ou 53508100 (ramassage : le moteur pose l'un ou l'autre)
+      ou (SpEffect 141000 sur le joueur et 3500781 vivant)
+si P ou 53508100 allumé : aller à Pris
+poser P                                         ; rune portée, corbeau vivant : emplacement de la rune fermé
+Sagesse :
+éteindre Q                                      ; emplacement de la Sagesse ouvert, celui de la rune fermé par P
+attendre Q ou 53508100 (ramassage de la Sagesse)
+Pris :
+poser P ; poser 53508100 ; fin                  ; 13500450 se termine, le corbeau disparaît au rechargement
+```
+
+- Le moteur pose, au ramassage, le drapeau de l'emplacement, celui du lot, ou les deux : on ne le sait pas.
+  L'événement attend l'un ou l'autre, puis pose les deux.
+- Une Sagesse tombée mais pas ramassée, puis un repos : 53508100 reste éteint, le corbeau revient et la Sagesse retombe.
+  C'est le comportement du jeu pour la rune (R3).
+- Q (6731) est le 2e drapeau du bloc réservé `6730-6739` : pas de nouvelle réservation.
+
+**Table d'états (option C).**
+
+| P | 53508100 | Situation | Comportement |
+|---|---|---|---|
+| éteint | éteint | 1er exemplaire | Q posé ; rune au sol ; ramassage → P, 53508100 |
+| éteint | éteint | Soutien (1) portée, corbeau vivant | Q posé, puis P posé et Q éteint ; mort → Sagesse au sol ; ramassage → 53508100 |
+| éteint | allumé | rune prise ce cycle avant l'installation | pont : P posé ; corbeau absent |
+| allumé | éteint | cycle suivant | Q éteint ; mort → Sagesse au sol ; ramassage → 53508100 |
+| allumé | allumé | déjà traité ce cycle | rien ; corbeau absent |
+
+**Dégradation (§ 3.7).** Le `gameparam` perdu : le lot du jeu revient, c'est le bug du jeu, sans doublon. L'événement
+perdu : les deux emplacements sont ouverts, la rune l'emporte (poids 1000 contre 1), 53508100 n'est posé que si le
+moteur le pose.
+
+**Recette de l'option C** (sauvegarde HexAnti, corbeau remis entre deux essais par édition de la sauvegarde, copie
+faite avant chaque écriture) :
+
+| # | Situation | Attendu | Relevé dans la sauvegarde |
+|---|---|---|---|
+| C1 | P allumé, corbeau vivant | La Sagesse tombe au sol et se ramasse, avec la notification du ramassage. Pas de rune | Avant ramassage : Q, 53508100. Après : Q ou 53508100, puis 53508100 ; Sagesse +1 |
+| C2 | P éteint, Soutien (1) **non équipée** | La rune tombe et se ramasse. Pas de Sagesse | Avant ramassage : P doit rester éteint. Après : P, 53508100 |
+| C3 | Après C1 ou C2, repos à une lampe | Corbeau absent | — |
+
+**Échec** : C1 donne la rune ou rien, ou C2 allume P avant le ramassage. Arrêter, et remonter à l'utilisateur. Le repli
+est un lot enchaîné 11703511 (Sagesse, drapeau Q), comme les chasseurs du jeu (rune en N, Savoir de dément en N+1). Il
+demande d'ajouter une ligne de param, donc d'étendre bbmod en version 2.
+
+**Résultat [vu par le joueur, vérifié dans la sauvegarde, bbport, 2026-12-09]** : C1 passe. La Sagesse est tombée au
+sol à la place de la rune et s'est ramassée ; Sagesse du Grand 3 → 4 ; P, Q, 53508100, 13500453 et 13509990 allumés.
+Le moteur tient donc compte du drapeau d'un emplacement dans le tirage. C2 : déclaré joué par l'utilisateur.
+
+**Repris le 2026-12-09** : § 4, § 5, § 6 point 1, § 7 et § 8 ci-dessous, README, TECHNICAL, CHANGELOG, et la page Nexus
+(« gives » → « drops »).
 
 ## 4. Identifiants
 
@@ -315,9 +422,9 @@ se séparent pas.
 |---|---|---|
 | Paquet bbmod | `guidance-rune-fix` | [décision] |
 | Événements m35 | `13509990-13509999` (13509990 utilisé) | libre dans le jeu [vérifié] ; 13509980-89 = `unrestricted-summon` (en attente) ; à inscrire au registre |
-| Drapeaux | `6730-6739` (P = 6730) | libre [vérifié] ; persistance [à vérifier en jeu] ; à inscrire au registre |
-| Drapeau du jeu écrit | 53508100 (drapeau de lot du corbeau) | écrit seulement quand le jeu l'écrirait : rune prise, ou lot remplacé par la Sagesse |
-| Ligne de param modifiée | `ItemLotParam` 11703510, `getItemFlagId` | seule modification du jeu |
+| Drapeaux | `6730-6739` (P = 6730, Q = 6731) | libre [vérifié] ; persistance [à vérifier en jeu] ; à inscrire au registre |
+| Drapeau du jeu écrit | 53508100 (drapeau de lot du corbeau) | écrit seulement quand le jeu l'écrirait : rune ou Sagesse ramassée |
+| Ligne de param modifiée | `ItemLotParam` 11703510 : `getItemFlagId01` (P) et l'emplacement 2 (Sagesse, drapeau Q), six champs (§ 3.8) | seule modification du jeu ; `getItemFlagId` reste 53508100 |
 | SpEffect lu | 141000 (Soutien (1) portée) | lu seulement, dans l'attente du premier exemplaire ; propre à Soutien (1) [vérifié] |
 | Textes | aucun (sauf repli 3.3 a) | — |
 
@@ -338,8 +445,7 @@ se séparent pas.
 | `4:5` | SpEffect sur le joueur | événement commun 6815 l. 2 (groupe 1) et 6 (groupe −1) |
 | `3:0` | drapeau dans un groupe ; dans un groupe OU | m35 13500450 l. 6 ; événement commun 6815 l. 5 |
 | `0:0` | attendre le groupe ; groupe ET dans un groupe OU ; attendre un groupe OU | m34 13401800 l. 10 ; événement commun 9220 l. 17 ; événement commun 6815 l. 7 |
-| `2003:2` | poser un drapeau | m34 13401800 l. 38 |
-| `2003:43` | don direct | m21 12101021 l. 23 |
+| `2003:2` | poser un drapeau ; éteindre un drapeau | m34 13401800 l. 38 ; m34 événement 0 l. 33 |
 | `1000:3`, `1000:4` | saut, fin | m34 13401800 l. 36, 51 |
 | `2000:0` | lancement | m35 événement 0 l. 209 |
 
@@ -347,7 +453,8 @@ se séparent pas.
   l'attente de la l. 7 exige, et `1003:5` (l. 5) saute le test du drapeau selon l'état multijoueur : un client y attend
   sans fin, l'événement ne se termine pas. Le mod prend la forme dominante du jeu, `4:3` + `1000:2` (fin immédiate
   hors hôte), et vérifie en R7 qu'un client ne reçoit rien.
-- Invariant : l'événement n'écrit **que** P et 53508100, et ne donne **que** l'objet 1501 (`CrowEventTests`).
+- Invariant : l'événement n'écrit **que** P, Q et 53508100, et ne donne rien : la rune et la Sagesse tombent du lot
+  (`CrowEventTests`). Depuis le 2026-12-09, il n'emploie plus `2003:43` (don direct, m21 12101021 l. 23).
 
 ## 6. `GameCheck` : refus d'écrire si le jeu diffère
 
@@ -357,7 +464,7 @@ jeu, ou d'un mod qui a changé ces éléments.
 1. `ItemLotParam` 11703510 :
    - emplacement 1 : gemme 104000, catégorie 8, poids 1000, quantité 1 ;
    - emplacements 2 à 8 vides ;
-   - `getItemFlagId` 53508100.
+   - `getItemFlagId` 53508100, `getItemFlagId01-08` à 0 (chaque emplacement suit le drapeau du lot).
 2. `NpcParam` 117351 : `itemLotId_1` vaut 11703510, `itemLotId_2..6` valent -1.
 3. `GemGenParam` 104000 : effet 1141000, type 1. C'est bien Soutien (1). `GemeffectParam` 1141000 : `speffectId`
    141000, l'effet que l'événement lit (§ 2.6).
@@ -373,23 +480,26 @@ jeu, ou d'un mod qui a changé ces éléments.
 
 - `EventCodeTests` : chaque encodage est identique à l'instruction du jeu citée.
 - `CrowEventTests` :
-  - drapeaux écrits = {P, 53508100} ;
-  - objet donné = 1501 ;
-  - quantité lue sur P, 1 bit ;
-  - branche choisie avant toute attente ;
+  - drapeaux écrits = {P, Q, 53508100} ; aucun objet donné ;
+  - Q posé avant la première attente, éteint juste après l'étiquette Sagesse ;
+  - branche choisie avant toute attente ; ensuite, les sauts ne mènent qu'à Pris ;
   - rune portée lue dans le même groupe ET que « corbeau vivant », et seulement dans l'attente du premier exemplaire ;
   - chaque chemin se termine ;
   - rest = 1 ;
-  - déroulé simulé de chaque état du § 3.2, rune portée ou non, équipée avant ou après la mort.
+  - déroulé simulé de chaque état du § 3.8, rune portée ou non, équipée avant ou après la mort, pour chaque façon dont
+    le moteur peut poser ses drapeaux au ramassage (drapeau de l'emplacement, du lot, ou les deux) ; jamais deux
+    emplacements ouverts à la fois.
 - `PackageBuilderTests` :
   - `bbmod.json` : standard 1, id, version, `reserves` (`events` 13509990-13509999, `eventFlags` 6730-6739) ;
-  - exactement deux modifications : le `param` du § 3.2 et le fragment `emevd` m35 (événement 0 = une ligne).
+  - exactement deux modifications : le `param` du § 3.8 (six champs du lot 11703510, pas `getItemFlagId`) et le
+    fragment `emevd` m35 (événement 0 = une ligne).
 - `GameCheckTests` : chaque altération du § 6 est refusée (données synthétiques).
 - **Tests sur le jeu** (`BB_GAME_DIR` ou `local.settings.json`, ignorés sans dump) :
   - `GameCheck` passe sur la 1.09 ;
   - après fusion sur le dump, les événements du jeu dans m35 sont identiques octet pour octet, et l'événement 0 gagne
     exactement une ligne ;
-  - dans `gameparam`, toutes tables comparées, **un seul champ** diffère.
+  - dans `gameparam`, toutes tables comparées, seuls les six champs du § 3.8 diffèrent, chacun de 0 à sa valeur ; le
+    drapeau du lot reste 53508100.
 - **Fichier prêt à l'emploi** (`release/tests` ou Pester, comme Madaras) :
   - contenu = `event/m35_00_00_00.emevd.dcx`, `param/gameparam/gameparam.parambnd.dcx` et `README.txt` ;
   - séparateurs `/`, aucun exécutable ;
@@ -403,22 +513,24 @@ aujourd'hui que le bloc `72100000+` : l'étendre au bloc global, ou s'en tenir �
 
 | # | Situation | Attendu |
 |---|---|---|
-| R1 | P éteint, corbeau vivant | La rune Soutien (1) tombe au sol et se ramasse. Ensuite P est allumé, et le corbeau est absent après un repos |
+| R1 | P éteint, corbeau vivant | La rune Soutien (1) tombe au sol et se ramasse, sans Sagesse. Ensuite P est allumé, et le corbeau est absent après un repos |
 | R2 | P éteint, repos ou rechargement avant de tuer | Le corbeau est toujours là |
-| R3 | P éteint, tuer sans ramasser, repos | Comme le jeu : le corbeau revient et la rune retombe. **P doit rester éteint.** S'il s'allume (le moteur pose le drapeau de lot à la chute, pas au ramassage), la rune serait perdue pour tous les cycles : passer à l'option A |
-| R4 | **P allumé**, corbeau vivant | Aucune rune ne tombe. +1 Sagesse du Grand, notification affichée, lucidité inchangée tant que l'objet n'est pas utilisé. Corbeau absent après un repos ; présent si on recharge avant de le tuer |
+| R3 | P éteint, tuer sans ramasser, repos | Comme le jeu : le corbeau revient et la rune retombe. **P doit rester éteint.** S'il s'allume (le moteur pose le drapeau à la chute, pas au ramassage), la rune serait perdue pour tous les cycles : remonter à l'utilisateur |
+| R4 | **P allumé**, corbeau vivant | Aucune rune ne tombe : une Sagesse du Grand tombe au sol et se ramasse, avec la notification du ramassage (C1). Corbeau absent après un repos ; présent si on recharge avant de le tuer |
 | R5 | Sauvegarde sans le mod, corbeau déjà tué ce cycle | Après installation et passage aux Laboratoires, P est allumé (pont) |
 | R6 | Désinstallation | Comportement du jeu rétabli, sauvegarde valide, P reste allumé (sans effet) |
 | R7 | Co-op, en client chez un autre joueur | Rien pour le client, comme dans le jeu. P du client reste éteint |
 | R8 | **P allumé, passage en NG+** | P toujours allumé en NG+, puis R4 |
 | R9 | Ludwig | Rune Soutien (2) ou Savoir de dément : inchangé |
-| R10 | **P éteint, Soutien (1) équipée** (obtenue à un cycle antérieur sans le mod), corbeau vivant | Comme R4 : aucune rune ne tombe, +1 Sagesse du Grand. P allumé. Variante : rune équipée seulement **après** la mort, avant le ramassage → la rune se ramasse, pas de Sagesse. **Si la rune tombe malgré la rune portée** : l'effet n'est pas posé sur le joueur, ou pas lu ; remonter à l'utilisateur |
+| R10 | **P éteint, Soutien (1) équipée** (obtenue à un cycle antérieur sans le mod), corbeau vivant | Comme R4 : aucune rune ne tombe, la Sagesse du Grand tombe. P allumé. Variante : rune équipée seulement **après** la mort, avant le ramassage → la rune se ramasse, pas de Sagesse. **Si la rune tombe malgré la rune portée** : l'effet n'est pas posé sur le joueur, ou pas lu ; remonter à l'utilisateur |
 
 - **Sonde de test** (non livrée) : un paquet bbmod temporaire qui pose P au chargement de m35. Il permet de jouer R4
   sans attendre un NG+. R8 exige un vrai passage en NG+ : demander à l'utilisateur une copie de sauvegarde d'avant le
   boss final.
-- **Échec de R3 ou de R4** (P posé sans ramassage, ou rune qui tombe malgré P) : passer à l'option A (§ 3.1). Les
-  tests et la doc suivent.
+- **Échec de R3 ou de R4** (P posé sans ramassage, ou rune qui tombe malgré P) : remonter à l'utilisateur (repli du
+  § 3.8 : lot enchaîné, bbmod v2 ; ou option A, § 3.1). Les tests et la doc suivent.
+- **Vu en jeu** (bbport, 2026-12-09) : R1 (2026-12-06, avec le lot re-clé de l'option B ; sous l'option C, déclaré par
+  l'utilisateur) et R4 sous l'option C (C1).
 
 ## 9. Structure du dépôt
 
@@ -586,9 +698,9 @@ ci-dessous.
 | # | Question | Qui tranche | Quand |
 |---|---|---|---|
 | 1 | P = 6730 survit-il au NG+ ? (R8) | recette | avant la 1.0.0 |
-| 2 | Le moteur ignore-t-il un lot dont le drapeau est allumé ? (R4) | recette ; sinon option A | avant la 1.0.0 |
+| 2 | Le moteur ignore-t-il un lot dont le drapeau est allumé ? (R4) | **tranché** : oui (R4, 2026-12-09) ; et un emplacement dont le drapeau est allumé (C1) | — |
 | 2b | Le moteur pose-t-il le drapeau de lot au ramassage, et non à la chute ? (R3) | recette ; sinon option A | avant la 1.0.0 |
-| 3 | `2003:43` notifie-t-il le don ? (§ 3.3) | utilisateur, si silencieux | après R4 |
+| 3 | `2003:43` notifie-t-il le don ? (§ 3.3) | **tranché** : non ; la Sagesse tombe au sol (option C, § 3.8) | — |
 | 4 | Sagesse du Grand (choix utilisateur) ou Savoir de dément (convention du jeu pour Ludwig) | utilisateur, déjà tranché : Sagesse | — |
 | 5 | Pousser les réservations du registre (sous-module) | utilisateur | à la release |
 | 6 | L'effet d'une rune de Caryll portée est-il posé sur le joueur, et lu par `4:5` ? (R10) | recette ; sinon utilisateur (retrait de la rune portée, ou limite § 3.5 seule) | avant la 1.0.0 |
