@@ -1,9 +1,9 @@
 {
-  "page": null,
-  "modId": null,
+  "page": "https://www.nexusmods.com/bloodborne/mods/867",
+  "modId": "11630771438435",
   "files": {
     "ready": {
-      "fileId": null,
+      "fileId": "8562009",
       "displayName": "Guidance Rune Fix {version} (game 1.09)",
       "archiveName": "bb-guidance-rune-fix-{version}-ready-1.09.zip",
       "description": "docs/nexus/ready-description.txt"
