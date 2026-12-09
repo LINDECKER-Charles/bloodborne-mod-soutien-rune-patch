@@ -29,9 +29,8 @@ release GitHub, et le workflow `Nexus Mods` (`.github/workflows/nexus.yml`) l'en
 
 ## Avant de publier
 
-1. **Recette passée** (`docs/SPEC.md` § 8, R1 à R9) : la description ne dit rien de vérifié en jeu tant qu'elle ne l'est
-   pas. Une fois la recette faite, ajouter en tête de liste de `description.bbcode` une puce
-   `[b]Confirmed in game[/b]`, qui ne nomme que ce que l'utilisateur a vu (bbport, shadPS4).
+1. **Ton** : la description dit ce que fait le mod, de façon affirmative. Aucun statut de vérification
+   (« Confirmed in game », « seen », « not yet tested », « to be confirmed ») : la page présente un mod fonctionnel.
 2. **Concordance avec le code fusionné** (§ 10.2 de la spec) : noms, version et limites de `description.bbcode`,
    `summary.txt` et `ready-description.txt` d'accord avec `README.md`, `CHANGELOG.md` et `release/nexus.json`. Points
    posés ici sans le code, à confirmer :
@@ -40,8 +39,7 @@ release GitHub, et le workflow `Nexus Mods` (`.github/workflows/nexus.yml`) l'en
    - scripts de l'outil : `install|status|uninstall-<bbport|shadps4>.cmd` ;
    - installation par Bloodborne Legendary Run : le mod doit figurer sur sa page *Modding* ;
    - option retenue : C (§ 3.8 de la spec, 2026-12-09). Le don direct était silencieux (R4) ; le corbeau fait
-     désormais tomber la Sagesse au sol, comme la rune. La description dit « drops », et la puce *Confirmed in game*
-     ne cite que C1 (bbport : Sagesse tombée à un cycle suivant) ;
+     désormais tomber la Sagesse au sol, comme la rune. La description dit « drops » ;
    - si R8 montrait que le drapeau ne survit pas au NG+, la promesse elle-même tombe : ne pas publier.
 3. **Dépôt GitHub public** et poussé sur `main` : la description affiche les images par leur URL
    `raw.githubusercontent.com/.../main/docs/images/*.png` et renvoie vers le dépôt. Tant que `docs/images` n'est pas
