@@ -1,6 +1,6 @@
 # Publication sur Nexus Mods
 
-Page du mod : <https://www.nexusmods.com/bloodborne/mods/867>, brouillon non publié (voir
+Page du mod : <https://www.nexusmods.com/bloodborne/mods/867>, publiée le 2026-12-09 (voir
 [État du brouillon](#état-du-brouillon)). Ce fichier garde ce qui
 est mis dans chaque champ du formulaire, et dit comment les versions suivantes partent d'elles-mêmes. Tout le texte
 destiné aux joueurs est dans ce dossier.
@@ -212,7 +212,8 @@ d'Unrestricted summon (m35). La description le dit (sections *Limits* et *Ready 
 ## État du brouillon
 
 Brouillon créé le 2026-12-06 : <https://www.nexusmods.com/bloodborne/mods/867> (édition :
-<https://www.nexusmods.com/games/bloodborne/mods/867/edit/general>). **Non publié.**
+<https://www.nexusmods.com/games/bloodborne/mods/867/edit/general>). **Publiée le 2026-12-09** par le mainteneur
+(journal de la page : *Generative AI usage* déclaré, puis *Mod published*).
 
 | Onglet | Saisi |
 |---|---|
@@ -222,11 +223,6 @@ Brouillon créé le 2026-12-06 : <https://www.nexusmods.com/bloodborne/mods/867>
 | Requirements | rien : la recherche *File-to-file* ne propose pas le DLC *The Old Hunters* (seulement des mods) |
 | Permissions | *No (all content is mine)*, crédits ci-dessus, *Use recommended settings* |
 
-Reste au mainteneur :
+Reste, facultatif : le DLC *The Old Hunters* en prérequis du fichier, s'il se trouve (*Mod requirements (legacy)* ?).
 
-1. *Generative AI usage* (onglet General, obligatoire) : le seul champ requis encore vide de cet onglet.
-2. Le DLC *The Old Hunters* en prérequis, s'il se trouve (*Mod requirements (legacy)* ?) : facultatif.
-3. Les points de [Avant de publier](#avant-de-publier). Les images de la description sont sur `main` depuis la 1.0.0.
-4. Prévisualiser (*View mod*), puis *Publish*.
-
-Toute retouche de `summary.txt`, `description.bbcode` ou des images se reporte à la main sur le brouillon.
+Toute retouche de `summary.txt`, `description.bbcode` ou des images se reporte à la main sur la page.
