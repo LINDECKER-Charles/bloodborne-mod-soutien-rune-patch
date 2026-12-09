@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>bb-guidance-rune-fix</AssemblyName>
+    <RootNamespace>GuidanceRuneFix</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\lib\bloodborne-formats\src\Bloodborne.Formats\Bloodborne.Formats.csproj" />
+    <ProjectReference Include="..\..\lib\bloodborne-formats\src\Bloodborne.Modding\Bloodborne.Modding.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GuidanceRuneFix.Tests" />
+  </ItemGroup>
+</Project>

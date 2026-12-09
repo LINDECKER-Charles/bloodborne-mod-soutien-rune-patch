@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .scene { background-image: url("captures/areas/research-hall-roof.png"); background-position: center 40%; filter: saturate(0.45) sepia(0.12) brightness(0.45) blur(3px); transform: scale(1.04); }
+  .shade { background: linear-gradient(180deg, rgba(12, 14, 15, 0.88), rgba(12, 14, 15, 0.55) 50%, rgba(12, 14, 15, 0.92)); }
+
+  .plate-head { top: 84px; display: flex; align-items: baseline; justify-content: space-between; }
+  .plate-head .title { font-size: 84px; }
+  .plate-head .eyebrow { margin-bottom: 0; }
+
+  .panel { padding: 34px 46px 0; }
+  .panel h2 { margin-top: 8px; font-family: var(--display); font-weight: 500; font-size: 46px; line-height: 1.05; letter-spacing: 0.01em; }
+
+  .steps { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; list-style: none; }
+  .steps li { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: start; }
+  .steps .n { font-family: var(--display); font-weight: 400; font-size: 50px; line-height: 0.82; color: var(--gold-sheen); text-shadow: 0 0 18px rgba(201, 162, 94, 0.3); }
+  .steps h3 { font-family: var(--display); font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: 0.02em; }
+  .steps p { margin-top: 4px; font-size: 24px; font-weight: 300; color: var(--parchment); }
+
+  .drop { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+  .folder { min-width: 104px; text-align: center; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bone); padding: 6px 10px; border: 1px solid var(--hairline-strong); background: rgba(0, 0, 0, 0.4); white-space: nowrap; }
+  .drop code { font-size: 21px; white-space: nowrap; }
+  .to { font-size: 26px; color: var(--ember-glow); }
+  .what { font-size: 22px; font-weight: 300; color: var(--parchment); white-space: nowrap; }
+
+  /* Les deux voies à la main, côte à côte. */
+  .ways { position: absolute; left: 150px; right: 150px; top: 226px; height: 458px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+  /* L'application : une bande pleine largeur, bordée de laiton. */
+  .app { position: absolute; left: 150px; right: 150px; top: 706px; height: 232px; display: grid; grid-template-columns: 590px minmax(0, 1fr); align-items: center; padding: 0 46px; border-color: rgba(201, 162, 94, 0.5); background: linear-gradient(100deg, rgba(26, 11, 6, 0.86), rgba(8, 9, 10, 0.78) 55%); }
+  .app .brand { display: flex; align-items: center; gap: 14px; }
+  /* Le logo masqué par sa propre luminance : son fond noir se fond dans la bande. */
+  .app .logo { flex: none; width: 104px; height: 104px; margin-left: -10px; -webkit-mask: url("../blr-logo.png") center / contain no-repeat; mask: url("../blr-logo.png") center / contain no-repeat luminance; filter: brightness(1.6); mix-blend-mode: screen; }
+  .app .eyebrow { white-space: nowrap; font-size: 20px; letter-spacing: 0.2em; }
+  .app h2 { margin-top: 8px; font-size: 42px; white-space: nowrap; }
+  .app h2 em { font-style: normal; color: var(--gold-sheen); }
+  .app .steps { margin-top: 0; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 28px; padding-left: 32px; border-left: 1px solid var(--hairline); }
+  .app .steps li { grid-template-columns: 66px minmax(0, 1fr); }
+  .app .steps .n { font-size: 46px; }
+  .app .steps h3 { font-size: 30px; white-space: nowrap; }
+  .app .steps p { font-size: 22px; }
+  .app .steps .row { margin-top: 12px; gap: 10px; }
+  .app .steps .folder { min-width: 0; }
+
+  .foot { position: absolute; left: 150px; right: 150px; bottom: 64px; text-align: center; font-size: 22px; font-weight: 300; color: var(--parchment); }
+  .foot .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="shade"></div>
+  <div class="content">
+    <header class="plate-head">
+      <h1 class="title">Install</h1>
+      <div class="eyebrow">Three ways &middot; pick one</div>
+    </header>
+
+    <section class="ways">
+      <div class="panel">
+        <div class="eyebrow">Nexus Mods or GitHub &middot; patch 1.09</div>
+        <h2>Ready to use</h2>
+        <ol class="steps">
+          <li>
+            <div class="n">I</div>
+            <div>
+              <h3>Copy</h3>
+              <div class="drop">
+                <div class="row"><span class="folder">bbport</span><code>GuidanceRuneFix</code><span class="to">&rarr;</span><code>mods\</code></div>
+                <div class="row"><span class="folder">shadPS4</span><code>dvdroot_ps4</code><span class="to">&rarr;</span><code>&lt;game&gt;-mods\</code></div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="n">II</div>
+            <div>
+              <h3>Restart the game</h3>
+              <p>Its two files always go together</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">GitHub &middot; Windows &middot; your own dump</div>
+        <h2>With the tool</h2>
+        <ol class="steps">
+          <li>
+            <div class="n">I</div>
+            <div>
+              <h3>Extract</h3>
+              <p>Game closed, outside the mods folder</p>
+            </div>
+          </li>
+          <li>
+            <div class="n">II</div>
+            <div>
+              <h3>Run the script</h3>
+              <div class="drop">
+                <div class="row"><span class="folder">bbport</span><span class="what">double-click</span><span class="to">&rarr;</span><code>install-bbport.cmd</code></div>
+                <div class="row"><span class="folder">shadPS4</span><span class="what">drop game folder</span><span class="to">&rarr;</span><code>install-shadps4.cmd</code></div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="n">III</div>
+            <div><h3>Start the game</h3></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel app">
+      <div class="brand">
+        <img class="logo" src="../blr-logo.png" alt="">
+        <div>
+          <div class="eyebrow">Windows app &middot; your own dump</div>
+          <h2>With <em>Legendary Run</em></h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <div class="n">I</div>
+          <div>
+            <h3>Open Modding</h3>
+            <p>Signed in</p>
+          </div>
+        </li>
+        <li>
+          <div class="n">II</div>
+          <div>
+            <h3>Install</h3>
+            <div class="row"><span class="folder">bbport</span><span class="folder">shadPS4</span></div>
+            <p>Game closed</p>
+          </div>
+        </li>
+        <li>
+          <div class="n">III</div>
+          <div>
+            <h3>Play</h3>
+            <p>Update or uninstall in one click</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <p class="foot">Bloodborne PS4 CUSA03173 &middot; game files only, no executable patch &middot; the tool merges it with your other bbmod mods into <span class="nowrap">zz-bbmod</span></p>
+  </div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</body>
+</html>

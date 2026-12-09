@@ -1,0 +1,12 @@
+{
+  "page": null,
+  "modId": null,
+  "files": {
+    "ready": {
+      "fileId": null,
+      "displayName": "Guidance Rune Fix {version} (game 1.09)",
+      "archiveName": "bb-guidance-rune-fix-{version}-ready-1.09.zip",
+      "description": "docs/nexus/ready-description.txt"
+    }
+  }
+}

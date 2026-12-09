@@ -1,0 +1,113 @@
+/* Shared look of the illustrations: the Bloodborne Legendary Run design system (night base, bone text, rare oxblood,
+   ember and brass accents; Shippori Mincho B1 titles, Spectral text; square corners, hairlines, grain, vignette). */
+@import url("vendor/fonts.css");
+
+:root {
+  --night: #131718;
+  --night-warm: #1a0b06;
+  --night-deep: #0c0e0f;
+  --char: #241e1a;
+  --bone: #dbd9d5;
+  --zone: #cacbca;
+  --ash: #9d9d9d;
+  --parchment: #c9bfa8;
+  --blood: #8a0303;
+  --blood-deep: #5e0505;
+  --ember: #d9822b;
+  --ember-glow: #ffb45c;
+  --gold: #9c7c4a;
+  --gold-sheen: #c9a25e;
+  --moon: #b0d1ea;
+  --mist: #90d0a6;
+  --hairline: rgba(219, 217, 213, 0.18);
+  --hairline-strong: rgba(219, 217, 213, 0.3);
+  --display: "Shippori Mincho B1", "Yu Mincho", serif;
+  --body: "Spectral", Georgia, serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  --shadow-panel: 0 8px 30px rgba(0, 0, 0, 0.55);
+  --shadow-deep: 0 18px 60px rgba(0, 0, 0, 0.68);
+  --edge-engraved: inset 0 1px 0 rgba(219, 217, 213, 0.07), 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+
+body {
+  position: relative;
+  color: var(--bone);
+  font-family: var(--body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* World layer: an in-game capture, desaturated like every image of the design system. */
+.scene {
+  position: absolute; inset: 0;
+  background: var(--night) center / cover no-repeat;
+  filter: saturate(0.6) sepia(0.12) brightness(0.8);
+}
+.shade { position: absolute; inset: 0; }
+
+.grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 260px rgba(0, 0, 0, 0.75); }
+
+/* Hairline frame with engraved filigree corners. */
+.frame { position: absolute; inset: 30px; pointer-events: none; border: 1px solid var(--hairline); }
+.frame i {
+  position: absolute; width: 120px; height: 120px; background: var(--gold-sheen); opacity: 0.55;
+  -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
+}
+.frame i:nth-child(1) { left: 10px; top: 10px; -webkit-mask-image: url("vendor/ornaments/corner-tl.svg"); mask-image: url("vendor/ornaments/corner-tl.svg"); }
+.frame i:nth-child(2) { right: 10px; top: 10px; -webkit-mask-image: url("vendor/ornaments/corner-tr.svg"); mask-image: url("vendor/ornaments/corner-tr.svg"); }
+.frame i:nth-child(3) { left: 10px; bottom: 10px; -webkit-mask-image: url("vendor/ornaments/corner-bl.svg"); mask-image: url("vendor/ornaments/corner-bl.svg"); }
+.frame i:nth-child(4) { right: 10px; bottom: 10px; -webkit-mask-image: url("vendor/ornaments/corner-br.svg"); mask-image: url("vendor/ornaments/corner-br.svg"); }
+
+.content { position: absolute; inset: 0; z-index: 2; }
+
+.eyebrow {
+  font-family: var(--body); font-size: 22px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-sheen);
+}
+
+.title {
+  font-family: var(--display); font-weight: 500; line-height: 1.04; letter-spacing: 0.01em; color: var(--bone);
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.85);
+}
+.title em { font-style: normal; color: var(--gold-sheen); }
+
+/* Big moments: spaced capitals, slightly crushed. */
+.grand {
+  font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.16em;
+  transform: scaleY(0.922);
+}
+
+.divider {
+  width: 420px; height: 46px; background: var(--gold-sheen); opacity: 0.6;
+  -webkit-mask: url("vendor/ornaments/divider-flourish.svg") center / contain no-repeat;
+  mask: url("vendor/ornaments/divider-flourish.svg") center / contain no-repeat;
+}
+
+/* Translucent black panel, hairline, square corners. */
+.panel {
+  position: relative; background: rgba(8, 9, 10, 0.72); border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-panel), var(--edge-engraved); backdrop-filter: blur(6px);
+}
+
+/* Item slot: dark radial well, as in the in-game menus. */
+.slot {
+  position: relative; border-radius: 2px; border: 1px solid rgba(201, 162, 94, 0.45);
+  background: radial-gradient(circle at 50% 42%, #2e2622, #120e0c 75%);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), var(--shadow-panel);
+}
+.slot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+code, .mono { font-family: var(--mono); font-size: 0.86em; color: var(--ember-glow); }
+
+/* Content plates. */
+.plate-head { position: absolute; left: 150px; right: 150px; top: 96px; }
+.plate-head .eyebrow { margin-bottom: 14px; }
+.plate-head .title { font-size: 92px; }

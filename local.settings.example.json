@@ -1,0 +1,11 @@
+{
+  // Optional: copy to local.settings.json (not versioned), beside bb-guidance-rune-fix.exe or at the repository root, when
+  // detection does not find a folder. The command line overrides every value.
+  // Dumped game to read (holds dvdroot_ps4), e.g. "D:\Games\Bloodborne\CUSA03173". Absent: the bbport launcher's game.
+  // The tests that read the game use it too (the BB_GAME_DIR environment variable wins).
+  "gameDir": null,
+  // bbport's folder (holds Bloodborne.exe and scripts\mods.py). Absent: searched above the launcher's game.
+  "bbportDir": null,
+  // shadPS4: the game folder it runs (holds eboot.bin). Never deduced from gameDir: bbport loads <game>-mods too.
+  "shadps4GameDir": null
+}

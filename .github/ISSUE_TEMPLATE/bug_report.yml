@@ -1,0 +1,69 @@
+name: Bug report
+description: The tool fails, or the mod does not behave as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never attach game files or the files the tool generates (`*.dcx`, the `zz-bbmod` folder): they contain
+        FromSoftware data.
+  - type: dropdown
+    id: target
+    attributes:
+      label: Where do you play?
+      options:
+        - bbport
+        - shadPS4
+        - both
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install the mod?
+      options:
+        - With the tool, from GitHub (install-bbport.cmd, install-shadps4.cmd or bb-guidance-rune-fix install)
+        - Ready-to-use file (game 1.09), from GitHub or Nexus Mods
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Tool version (`bb-guidance-rune-fix --version`), game patch, bbport or shadPS4 version.
+      placeholder: bb-guidance-rune-fix 1.0.0, Bloodborne 1.09, bbport …
+    validations:
+      required: true
+  - type: dropdown
+    id: check
+    attributes:
+      label: In-game check
+      description: The step of [Checked in game](https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/blob/main/docs/TECHNICAL.md#checked-in-game-seen-by-the-player) that no longer holds for you, if any. None for an issue with the tool itself.
+      options:
+        - 1. First kill of the crow (Guidance drops)
+        - 2. Rest or reload before the kill
+        - 3. Kill without picking up, then rest
+        - 4. Later playthrough (Great One's Wisdom instead)
+        - 5. Save from before the mod
+        - 6. Uninstall
+        - 7. Co-op, as a client
+        - 8. New Game+
+        - 9. Ludwig
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For an in-game issue, say the playthrough (NG, NG+1…), whether you got Guidance (1) before, with or without the mod, and what the crow dropped.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Console output
+      description: The full output of the command or `.cmd` file you ran, and of `status`. Replace personal folder names if you wish.
+      render: text
+  - type: input
+    id: other-mods
+    attributes:
+      label: Other mods installed
+      description: Especially mods that change the game's params (`gameparam.parambnd.dcx`) or the Research Hall's events (`m35_00_00_00.emevd.dcx`), and Seamless co-op.

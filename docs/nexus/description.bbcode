@@ -1,0 +1,161 @@
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/main/docs/images/banner.png[/img][/center]
+
+[size=5][b]Guidance once per save. Insight after that.[/b][/size]
+
+In The Old Hunters, the [b]Carrion Crow at the top of the Research Hall[/b] gives the Caryll rune [b]Guidance (1)[/b]. It gives it again in [b]every New Game+[/b], even though you already have it. Elsewhere the game turns a repeat into insight: once you have Ludwig's Guidance (2), Ludwig gives a Madman's Knowledge instead. With this mod, the crow drops [b]Guidance (1) the first time[/b] in a save, and [b]a Great One's Wisdom[/b] in its place on every later playthrough. For [b]bbport[/b] and [b]shadPS4[/b], Bloodborne PS4 patch 1.09.
+
+[list]
+[*][b]Confirmed in game[/b] (bbport): on a later playthrough, the crow dropped a Great One's Wisdom instead of the rune.
+[*][b]First time[/b]: the rune, as in the game.
+[*][b]New Game+ and after[/b]: the crow drops one Great One's Wisdom instead of a duplicate rune; pick it up like the rune. Use it for insight, or keep it.
+[*][b]Once per save[/b]: the mod remembers that you got the rune, in every later playthrough.
+[*][b]Small footprint[/b]: the crow's loot gains a second item, its only change to the game's params, and one event is added to the Research Hall. The game's events stay as they are, and it stays active online under bbport.
+[*][b]Ready to use[/b] from this page for patch 1.09, no executable. The [b]tool[/b] that builds it from your own game, merged with your other bbmod mods, is on GitHub, and [url=https://bloodborne-legendary-run.com/en/download]Bloodborne Legendary Run[/url] installs it too.
+[/list]
+
+[line]
+
+[size=4][b]How it works[/b][/size]
+
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/main/docs/images/how-it-works.png[/img][/center]
+
+The crow's rune is tied to a flag of the area, and the game clears the area's flags in New Game+: nothing remembers that you already got the rune. The mod ties the rune to a flag of its own, kept across playthroughs, adds a Great One's Wisdom to the crow's loot under a second flag, and adds an event to the Research Hall that lets only one of the two drop: the rune the first time, the Wisdom once the rune's flag is set. The mod writes only its two flags and the crow's own flag; the game itself drops the item.
+
+[line]
+
+[size=4][b]Ready to use, tool or app?[/b][/size]
+
+[list]
+[*][b]This page, ready to use (game 1.09)[/b]: the mod already built. Bloodborne PS4 CUSA03173 at patch 1.09, on [b]bbport[/b] or [b]shadPS4[/b]. Nothing to run, no executable. It replaces two whole game files, the Research Hall's events and the game's params, which always go together: do not combine it with another mod that replaces one of them.
+[*][b]bb-guidance-rune-fix, for Windows, on GitHub[/b]: the tool. It builds the mod from your own dump of Bloodborne (CUSA03173) and merges it with your other [url=https://github.com/LINDECKER-Charles/bloodborne-formats/blob/main/docs/bbmod/STANDARD.md]bbmod[/url] mods into zz-bbmod, on top of the files the game loads. Windows 10/11 x64, self-contained. Download it from the [url=https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/releases/latest]latest GitHub release[/url]: it is not offered on Nexus Mods.
+[*][b]Bloodborne Legendary Run (Windows app)[/b]: no file to download. Its [b]Modding[/b] page runs the tool for you on your own game, then updates or uninstalls the mod in one click.
+[/list]
+
+[center][img]https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/main/docs/images/install.png[/img][/center]
+
+[size=4][b]Installation — ready to use (this page)[/b][/size]
+
+[list]
+[*][b]bbport[/b]: extract the archive into bbport's [b]mods[/b] folder, so that you get [b]mods\GuidanceRuneFix\dvdroot_ps4[/b]. Restart the game: bbport enables the new mod folder by itself ("Mods & patches").
+[*][b]shadPS4[/b]: copy [b]GuidanceRuneFix\dvdroot_ps4[/b] into [b]<game>-mods[/b] so that you get [b]<game>-mods\dvdroot_ps4[/b], the folder next to the game folder (for D:\Games\CUSA03173: D:\Games\CUSA03173-mods). Restart the game. The copy overwrites another mod's same files in -mods: with other mods of these files, use the tool.
+[/list]
+
+Keep the two files together: one without the other does not work as intended. Pick one target per game: bbport also loads shadPS4's -mods folder.
+
+[size=4][b]Installation — tool (GitHub)[/b][/size]
+
+[list=1]
+[*]Download [b]bb-guidance-rune-fix-<version>-win-x64.zip[/b] from the [url=https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/releases/latest]latest GitHub release[/url] and extract it anywhere — [b]not[/b] into bbport's mods folder.
+[*]Close the game, then double-click the script for your target; it shows the folders it uses.
+[list]
+[*][b]bbport[/b]: [b]install-bbport.cmd[/b]. It finds bbport above the game its launcher plays. Not found? Drop your bbport folder (the one holding Bloodborne.exe) onto the script.
+[*][b]shadPS4[/b]: drop the game folder shadPS4 runs (the one holding eboot.bin) onto [b]install-shadps4.cmd[/b].
+[/list]
+[*]Start the game. Under bbport, keep [b]zz-bbmod last[/b] in "Mods & patches".
+[/list]
+
+The tool refuses to install over the ready-to-use file: remove that one first. [b]status-bbport.cmd[/b] and [b]status-shadps4.cmd[/b] show what the merge holds, without changing anything.
+
+[size=4][b]Installation — Bloodborne Legendary Run (Windows app)[/b][/size]
+
+[list=1]
+[*]Install [url=https://bloodborne-legendary-run.com/en/download]Bloodborne Legendary Run[/url] for Windows, sign in and open the [b]Modding[/b] page. It finds bbport (shown as "Bloodborne PC Port") and Bloodborne in shadPS4 by itself.
+[*]Close the game and bbport's launcher, then click [b]Install[/b] next to the target you play.
+[*]Launch the game. The page then offers [b]Update[/b] when a new version is out, and [b]Uninstall[/b].
+[/list]
+
+Use one way at a time: if you installed the mod by hand, remove it first.
+
+[size=4][b]Uninstall[/b][/size]
+
+[list]
+[*][b]Ready to use[/b]: delete [b]mods\GuidanceRuneFix[/b] (bbport), or the two files you copied into [b]<game>-mods\dvdroot_ps4[/b] (shadPS4: [b]event\m35_00_00_00.emevd.dcx[/b] and [b]param\gameparam\gameparam.parambnd.dcx[/b]), then restart the game.
+[*][b]Tool[/b]: close the game, then double-click [b]uninstall-bbport.cmd[/b] or [b]uninstall-shadps4.cmd[/b]: the mod is removed and your other bbmod mods merged again.
+[*][b]Bloodborne Legendary Run[/b]: click [b]Uninstall[/b] on the Modding page.
+[/list]
+
+Your save stays valid and the game's own behaviour comes back. The mod's flags stay in the save, without any effect.
+
+[line]
+
+[size=4][b]Limits[/b][/size]
+
+[list]
+[*][b]A rune from an earlier playthrough, without the mod[/b]: the game keeps no trace of it in your inventory that the mod can read. Equip Guidance (1) before you kill the crow, and it drops the Wisdom; otherwise it drops the rune one last time, then the mod remembers it. A rune taken in the [i]current[/i] playthrough before installing is picked up when you enter the Research Hall.
+[*][b]Ready-to-use file[/b]: it replaces the game's whole param file, so it does not stack with another ready-to-use file that replaces it too, such as those of Auto-refill from Storage and Repair Tool; nor with one that replaces the Research Hall's events, such as Unrestricted summon's. Use the tool to combine them.
+[*][b]Patch 1.09 only[/b] (CUSA03173), on [b]bbport[/b] (online) and [b]shadPS4[/b].
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+
+[list]
+[*][b]Other bbmod mods[/b] (with the tool or the app): merged together into zz-bbmod, on top of the files the game loads. Keep zz-bbmod last in bbport's "Mods & patches".
+[*][b]Other mods of the same files[/b] (params, Research Hall events): the last one loaded wins. The tool refuses to build if what it changes differs from patch 1.09, and writes nothing.
+[*][b]Co-op[/b]: as in the game, the crow's reward goes to the host.
+[*][b]Seamless co-op[/b]: its event files go over every mod, this one included.
+[*][b]Windows[/b] only for the tool and the app.
+[/list]
+
+[size=4][b]FAQ[/b][/size]
+
+[b]Why a Great One's Wisdom and not a Madman's Knowledge, like Ludwig?[/b]
+A choice of this mod: one Great One's Wisdom, a little more insight for a rune you already own.
+
+[b]Does it touch my save?[/b]
+It uses two flags of its own, one for the rune obtained and one for the Wisdom's place in the crow's loot, and sets the crow's own flag as the game does once its drop is picked up. Once the mod is removed, they stay in the save without any effect.
+
+[b]Is it safe to play online?[/b]
+Only local game files change; nothing is sent to the server and the executable is not patched (bbport disables executable patches online, not file mods). Play at your own risk, as with any mod.
+
+[b]Why is the tool not on this page?[/b]
+Nexus Mods' antivirus scan held the executable of another of my tools in quarantine, and only Nexus support can lift it. This page offers the mod already built; the tool is on GitHub, with its SHA-256 and a build attestation.
+
+[b]The tool's console text is in French.[/b]
+Yes, for now. Lines starting with "Erreur" say what is missing — usually a folder.
+
+[line]
+
+[size=4][b]Source code and credits[/b][/size]
+
+Source code, the tool, full documentation and issue tracker: [url=https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch]github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch[/url] (MIT license).
+
+Thanks to the FromSoftware modding community, whose tools and documentation (Smithbox, WitchyBND, DarkScript3, Paramdex) map these formats.
+
+Images: game screenshots and illustrations © FromSoftware / Sony Interactive Entertainment, via [url=https://www.bloodborne-wiki.com]bloodborne-wiki.com[/url]; not covered by the MIT license.
+
+Unofficial fan project, not affiliated with or endorsed by FromSoftware or Sony Interactive Entertainment. Bloodborne is a trademark of Sony Interactive Entertainment. The ready-made file and the files the tool generates contain FromSoftware data: please do not re-upload them.
+
+[line]
+
+[spoiler]
+[size=4][b]Français[/b][/size]
+
+Dans The Old Hunters, le [b]Corbeau charognard au sommet des Laboratoires[/b] donne la rune de Caryll [b]Soutien (1)[/b]. Il la redonne à [b]chaque NG+[/b], même quand tu l'as déjà. Ailleurs, le jeu change une rune déjà obtenue en lucidité : une fois Soutien (2) obtenue, Ludwig donne un Savoir de dément à la place. Avec ce mod, le corbeau fait tomber [b]Soutien (1) la première fois[/b] dans une sauvegarde, puis [b]une Sagesse du Grand[/b] à sa place à chaque cycle suivant. Pour [b]bbport[/b] et [b]shadPS4[/b], Bloodborne PS4 version 1.09.
+
+Le mod ajoute une Sagesse du Grand au butin du corbeau, seule modification des params du jeu, et ajoute un événement aux Laboratoires : les événements du jeu restent tels quels, et il reste actif en ligne sous bbport. Il n'écrit que ses deux drapeaux et celui du corbeau ; c'est le jeu qui fait tomber l'objet. Limite : une rune obtenue dans un cycle antérieur, sans le mod, ne laisse dans l'inventaire aucune trace que le mod puisse lire. Équipe Soutien (1) avant de tuer le corbeau, il fera tomber la Sagesse ; sinon il fait tomber la rune une dernière fois, puis le mod s'en souvient.
+
+[b]Prêt à l'emploi[/b] (cette page, version 1.09, sans exécutable) : sous bbport, extraire l'archive dans le dossier mods de bbport (on obtient mods\GuidanceRuneFix\dvdroot_ps4), puis relancer le jeu ; pour le retirer, supprimer mods\GuidanceRuneFix. Sous shadPS4, copier GuidanceRuneFix\dvdroot_ps4 dans <jeu>-mods (on obtient <jeu>-mods\dvdroot_ps4, le dossier voisin du dossier du jeu), puis relancer le jeu ; pour le retirer, supprimer les deux fichiers copiés (event\m35_00_00_00.emevd.dcx et param\gameparam\gameparam.parambnd.dcx). Les deux fichiers vont ensemble. Il remplace le fichier des params en entier : pas de cumul avec un autre fichier prêt à l'emploi qui le remplace aussi (Auto-refill from Storage, Repair Tool), ni avec un qui remplace les événements des Laboratoires (Unrestricted summon).
+
+[b]Outil[/b] (GitHub, Windows) : il construit le mod depuis ton propre dump et le fusionne avec tes autres mods bbmod dans zz-bbmod. Extraire l'archive de la [url=https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/releases/latest]dernière release[/url] n'importe où (pas dans le dossier mods de bbport), fermer le jeu, puis double-cliquer install-bbport.cmd (bbport) ou glisser le dossier du jeu lancé par shadPS4 (celui qui contient eboot.bin) sur install-shadps4.cmd. Garder zz-bbmod en dernier dans « Mods & patches » sous bbport. Désinstaller : uninstall-bbport.cmd ou uninstall-shadps4.cmd. L'outil refuse de s'installer par-dessus le fichier prêt à l'emploi : retirer d'abord celui-ci.
+
+[b]Bloodborne Legendary Run[/b] (application Windows) : sa page Modding installe le mod depuis ton propre jeu, puis le met à jour ou le désinstalle en un clic.
+
+Choisir une seule cible par jeu : bbport charge aussi le dossier -mods de shadPS4.
+
+Documentation complète en français : [url=https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/blob/main/README.fr.md]README[/url] et [url=https://github.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/blob/main/docs/TECHNICAL.fr.md]fiche technique[/url] sur GitHub.
+
+[b]Du même auteur[/b] : [url=https://www.nexusmods.com/bloodborne/mods/861]Madaras forever[/url], la marque du cadet des jumeaux Madaras après la quête de Valtr ; [url=https://www.nexusmods.com/bloodborne/mods/856]Auto-refill from Storage[/url], tes consommables choisis se réapprovisionnent depuis le stockage ; [url=https://www.nexusmods.com/bloodborne/mods/858]Repair Tool[/url], la Poudre de réparation, vendue par les Messagers du bain, répare tes armes contre des Balles de vif-argent. Et [url=https://www.nexusmods.com/bloodborne/mods/833]Bloodborne Legendary Run[/url], guide du jeu et suivi de ta chasse, succès après succès : [url=https://bloodborne-legendary-run.com/fr]bloodborne-legendary-run.com[/url].
+[/spoiler]
+
+[line]
+
+[size=4][b]My other mods and projects[/b][/size]
+
+[center][url=https://bloodborne-legendary-run.com/en/download][img]https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/main/docs/images/legendary-run.png[/img][/url][/center]
+
+[list]
+[*][b][url=https://www.nexusmods.com/bloodborne/mods/861]Madaras forever[/url][/b]: once Valtr's quest is over, the Younger Madaras Twin's summon mark is back, as long as you wear the Impurity rune and he lives. For [b]bbport[/b] and [b]shadPS4[/b].
+[*][b][url=https://www.nexusmods.com/bloodborne/mods/856]Auto-refill from Storage[/url][/b]: your chosen consumables (Fire Paper, Beast Blood Pellets, Throwing Knives...) refill from storage like Blood Vials and Quicksilver Bullets: at lamps, on death and on travel to the Hunter's Dream. For [b]bbport[/b] and [b]shadPS4[/b].
+[*][b][url=https://www.nexusmods.com/bloodborne/mods/858]Repair Tool[/url][/b]: Repair Powder, a hunter tool sold by the Bath Messengers, repairs both right-hand weapons for a few Quicksilver Bullets. For [b]bbport[/b] and [b]shadPS4[/b].
+[*][b][url=https://www.nexusmods.com/bloodborne/mods/833]Bloodborne Legendary Run[/url][/b]: a guide to the game and a tracker for your hunt, where every achievement is a star to light, canvas after canvas. On Windows, the desktop app reads your playthrough on PC ([b]bbport[/b] or [b]shadPS4[/b]), lights your stars while you play and keeps the area's loot on screen. Also on the web and Android (closed beta): [url=https://bloodborne-legendary-run.com/en]bloodborne-legendary-run.com[/url].
+[/list]

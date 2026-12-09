@@ -1,0 +1,24 @@
+# Build
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+
+# Release archives
+artifacts/
+
+# Generated mod: packages built from the game, never versioned nor redistributed
+out/
+
+# Machine settings
+local.settings.json
+.claude/settings.local.json
+
+# Game captures (© FromSoftware / SIE, via bloodborne-wiki.com): see docs/images/CREDITS.md
+docs/images/src/captures/
+
+# Python (release/nexus)
+__pycache__/
