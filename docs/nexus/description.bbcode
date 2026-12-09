@@ -2,13 +2,14 @@
 
 [size=5][b]Guidance once per save. Insight after that.[/b][/size]
 
-In The Old Hunters, the [b]Carrion Crow at the top of the Research Hall[/b] gives the Caryll rune [b]Guidance (1)[/b]. It gives it again in [b]every New Game+[/b], even though you already have it. Elsewhere the game turns a repeat into insight: once you have Ludwig's Guidance (2), Ludwig gives a Madman's Knowledge instead. With this mod, the crow gives [b]Guidance (1) the first time[/b] in a save, and [b]a Great One's Wisdom[/b] on every later playthrough. For [b]bbport[/b] and [b]shadPS4[/b], Bloodborne PS4 patch 1.09.
+In The Old Hunters, the [b]Carrion Crow at the top of the Research Hall[/b] gives the Caryll rune [b]Guidance (1)[/b]. It gives it again in [b]every New Game+[/b], even though you already have it. Elsewhere the game turns a repeat into insight: once you have Ludwig's Guidance (2), Ludwig gives a Madman's Knowledge instead. With this mod, the crow drops [b]Guidance (1) the first time[/b] in a save, and [b]a Great One's Wisdom[/b] in its place on every later playthrough. For [b]bbport[/b] and [b]shadPS4[/b], Bloodborne PS4 patch 1.09.
 
 [list]
+[*][b]Confirmed in game[/b] (bbport): on a later playthrough, the crow dropped a Great One's Wisdom instead of the rune.
 [*][b]First time[/b]: the rune, as in the game.
-[*][b]New Game+ and after[/b]: one Great One's Wisdom instead of a duplicate rune. Use it for insight, or keep it.
+[*][b]New Game+ and after[/b]: the crow drops one Great One's Wisdom instead of a duplicate rune; pick it up like the rune. Use it for insight, or keep it.
 [*][b]Once per save[/b]: the mod remembers that you got the rune, in every later playthrough.
-[*][b]Small footprint[/b]: one value of the game's params changed and one event added to the Research Hall. The game's events stay as they are, and it stays active online under bbport.
+[*][b]Small footprint[/b]: the crow's loot gains a second item, its only change to the game's params, and one event is added to the Research Hall. The game's events stay as they are, and it stays active online under bbport.
 [*][b]Ready to use[/b] from this page for patch 1.09, no executable. The [b]tool[/b] that builds it from your own game, merged with your other bbmod mods, is on GitHub, and [url=https://bloodborne-legendary-run.com/en/download]Bloodborne Legendary Run[/url] installs it too.
 [/list]
 
@@ -18,7 +19,7 @@ In The Old Hunters, the [b]Carrion Crow at the top of the Research Hall[/b] give
 
 [center][img]https://raw.githubusercontent.com/LINDECKER-Charles/bloodborne-mod-soutien-rune-patch/main/docs/images/how-it-works.png[/img][/center]
 
-The crow's rune is tied to a flag of the area, and the game clears the area's flags in New Game+: nothing remembers that you already got the rune. The mod ties it to a flag of its own, kept across playthroughs, and adds an event to the Research Hall. When that flag is already set, the crow gives a Great One's Wisdom instead of the rune. The mod writes only that flag and the crow's own flag, and gives only that one item.
+The crow's rune is tied to a flag of the area, and the game clears the area's flags in New Game+: nothing remembers that you already got the rune. The mod ties the rune to a flag of its own, kept across playthroughs, adds a Great One's Wisdom to the crow's loot under a second flag, and adds an event to the Research Hall that lets only one of the two drop: the rune the first time, the Wisdom once the rune's flag is set. The mod writes only its two flags and the crow's own flag; the game itself drops the item.
 
 [line]
 
@@ -73,14 +74,14 @@ Use one way at a time: if you installed the mod by hand, remove it first.
 [*][b]Bloodborne Legendary Run[/b]: click [b]Uninstall[/b] on the Modding page.
 [/list]
 
-Your save stays valid and the game's own behaviour comes back. The mod's flag stays set in the save, without any effect.
+Your save stays valid and the game's own behaviour comes back. The mod's flags stay in the save, without any effect.
 
 [line]
 
 [size=4][b]Limits[/b][/size]
 
 [list]
-[*][b]A rune from an earlier playthrough, without the mod[/b]: the game keeps no trace of it, so the crow gives Guidance (1) one last time, then the mod remembers it. A rune taken in the [i]current[/i] playthrough before installing is picked up when you enter the Research Hall.
+[*][b]A rune from an earlier playthrough, without the mod[/b]: the game keeps no trace of it in your inventory that the mod can read. Equip Guidance (1) before you kill the crow, and it drops the Wisdom; otherwise it drops the rune one last time, then the mod remembers it. A rune taken in the [i]current[/i] playthrough before installing is picked up when you enter the Research Hall.
 [*][b]Ready-to-use file[/b]: it replaces the game's whole param file, so it does not stack with another ready-to-use file that replaces it too, such as those of Auto-refill from Storage and Repair Tool; nor with one that replaces the Research Hall's events, such as Unrestricted summon's. Use the tool to combine them.
 [*][b]Patch 1.09 only[/b] (CUSA03173), on [b]bbport[/b] (online) and [b]shadPS4[/b].
 [/list]
@@ -101,7 +102,7 @@ Your save stays valid and the game's own behaviour comes back. The mod's flag st
 A choice of this mod: one Great One's Wisdom, a little more insight for a rune you already own.
 
 [b]Does it touch my save?[/b]
-It sets one flag of its own when you get the rune, and the crow's own flag as the game does once its reward is taken. Once the mod is removed, that flag stays in the save without any effect.
+It uses two flags of its own, one for the rune obtained and one for the Wisdom's place in the crow's loot, and sets the crow's own flag as the game does once its drop is picked up. Once the mod is removed, they stay in the save without any effect.
 
 [b]Is it safe to play online?[/b]
 Only local game files change; nothing is sent to the server and the executable is not patched (bbport disables executable patches online, not file mods). Play at your own risk, as with any mod.
@@ -129,9 +130,9 @@ Unofficial fan project, not affiliated with or endorsed by FromSoftware or Sony 
 [spoiler]
 [size=4][b]Français[/b][/size]
 
-Dans The Old Hunters, le [b]Corbeau charognard au sommet des Laboratoires[/b] donne la rune de Caryll [b]Soutien (1)[/b]. Il la redonne à [b]chaque NG+[/b], même quand tu l'as déjà. Ailleurs, le jeu change une rune déjà obtenue en lucidité : une fois Soutien (2) obtenue, Ludwig donne un Savoir de dément à la place. Avec ce mod, le corbeau donne [b]Soutien (1) la première fois[/b] dans une sauvegarde, puis [b]une Sagesse du Grand[/b] à chaque cycle suivant. Pour [b]bbport[/b] et [b]shadPS4[/b], Bloodborne PS4 version 1.09.
+Dans The Old Hunters, le [b]Corbeau charognard au sommet des Laboratoires[/b] donne la rune de Caryll [b]Soutien (1)[/b]. Il la redonne à [b]chaque NG+[/b], même quand tu l'as déjà. Ailleurs, le jeu change une rune déjà obtenue en lucidité : une fois Soutien (2) obtenue, Ludwig donne un Savoir de dément à la place. Avec ce mod, le corbeau fait tomber [b]Soutien (1) la première fois[/b] dans une sauvegarde, puis [b]une Sagesse du Grand[/b] à sa place à chaque cycle suivant. Pour [b]bbport[/b] et [b]shadPS4[/b], Bloodborne PS4 version 1.09.
 
-Le mod change une seule valeur des params du jeu et ajoute un événement aux Laboratoires : les événements du jeu restent tels quels, et il reste actif en ligne sous bbport. Il n'écrit que son propre drapeau et celui du corbeau, et ne donne que la Sagesse du Grand. Limite : une rune obtenue dans un cycle antérieur, sans le mod, ne laisse aucune trace dans le jeu ; le corbeau la redonne une dernière fois, puis le mod s'en souvient.
+Le mod ajoute une Sagesse du Grand au butin du corbeau, seule modification des params du jeu, et ajoute un événement aux Laboratoires : les événements du jeu restent tels quels, et il reste actif en ligne sous bbport. Il n'écrit que ses deux drapeaux et celui du corbeau ; c'est le jeu qui fait tomber l'objet. Limite : une rune obtenue dans un cycle antérieur, sans le mod, ne laisse dans l'inventaire aucune trace que le mod puisse lire. Équipe Soutien (1) avant de tuer le corbeau, il fera tomber la Sagesse ; sinon il fait tomber la rune une dernière fois, puis le mod s'en souvient.
 
 [b]Prêt à l'emploi[/b] (cette page, version 1.09, sans exécutable) : sous bbport, extraire l'archive dans le dossier mods de bbport (on obtient mods\GuidanceRuneFix\dvdroot_ps4), puis relancer le jeu ; pour le retirer, supprimer mods\GuidanceRuneFix. Sous shadPS4, copier GuidanceRuneFix\dvdroot_ps4 dans <jeu>-mods (on obtient <jeu>-mods\dvdroot_ps4, le dossier voisin du dossier du jeu), puis relancer le jeu ; pour le retirer, supprimer les deux fichiers copiés (event\m35_00_00_00.emevd.dcx et param\gameparam\gameparam.parambnd.dcx). Les deux fichiers vont ensemble. Il remplace le fichier des params en entier : pas de cumul avec un autre fichier prêt à l'emploi qui le remplace aussi (Auto-refill from Storage, Repair Tool), ni avec un qui remplace les événements des Laboratoires (Unrestricted summon).
 

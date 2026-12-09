@@ -39,8 +39,9 @@ release GitHub, et le workflow `Nexus Mods` (`.github/workflows/nexus.yml`) l'en
      `dvdroot_ps4/event/m35_00_00_00.emevd.dcx` et `dvdroot_ps4/param/gameparam/gameparam.parambnd.dcx` ;
    - scripts de l'outil : `install|status|uninstall-<bbport|shadps4>.cmd` ;
    - installation par Bloodborne Legendary Run : le mod doit figurer sur sa page *Modding* ;
-   - option retenue après R3, R4 et R8 (B ou A, § 3.1) et forme du don (§ 3.3) : la description dit « gives », jamais
-     « drops », et ne promet pas de notification ;
+   - option retenue : C (§ 3.8 de la spec, 2026-12-09). Le don direct était silencieux (R4) ; le corbeau fait
+     désormais tomber la Sagesse au sol, comme la rune. La description dit « drops », et la puce *Confirmed in game*
+     ne cite que C1 (bbport : Sagesse tombée à un cycle suivant) ;
    - si R8 montrait que le drapeau ne survit pas au NG+, la promesse elle-même tombe : ne pas publier.
 3. **Dépôt GitHub public** et poussé sur `main` : la description affiche les images par leur URL
    `raw.githubusercontent.com/.../main/docs/images/*.png` et renvoie vers le dépôt. Tant que `docs/images` n'est pas
