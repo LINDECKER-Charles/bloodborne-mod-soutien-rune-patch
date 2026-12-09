@@ -40,7 +40,7 @@ NOTES
     source by GitHub Actions, and never connects to the internet.
   - The files the tool generates contain FromSoftware data: do not share them.
 
-Documentation, in-game checks and source code: see the GitHub page above.
+Documentation and source code: see the GitHub page above.
 
 === FRANÇAIS ===
 
@@ -83,4 +83,4 @@ LIMITES
     GitHub Actions et ne se connecte jamais à internet.
   - Les fichiers générés contiennent des données de FromSoftware : ne les partage pas.
 
-Documentation, vérifications en jeu et code source : page GitHub ci-dessus.
+Documentation et code source : page GitHub ci-dessus.
