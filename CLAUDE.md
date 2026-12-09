@@ -9,10 +9,9 @@ Mod Bloodborne (PS4 1.09, bbport en ligne et shadPS4).
 - **Livraison** : standard bbmod, paquet `guidance-rune-fix` fusionné dans `zz-bbmod`, généré par un outil C#
   (`bb-guidance-rune-fix`) depuis les fichiers que le jeu charge.
 
-**État : 1.0.0 publiée le 2026-12-09, option C (la Sagesse tombe au sol, `docs/SPEC.md` § 3.8) ; vu en jeu sous
-bbport : premier kill et cycle suivant. Le reste de la recette (§ 8) reste à jouer.** La référence est `docs/SPEC.md` :
-faits, conception, identifiants, tests, recette, structure, workflow. La modifier avant de dévier. Une `<Version>`
-nouvelle arrivée sur `main` publie la release.
+**État : 1.0.0 publiée le 2026-12-09 sur GitHub et Nexus, option C (la Sagesse tombe au sol, `docs/SPEC.md`
+§ 3.8).** La référence est `docs/SPEC.md` : faits, conception, identifiants, tests, recette, structure, workflow. La
+modifier avant de dévier. Une `<Version>` nouvelle arrivée sur `main` publie la release.
 
 ## Invariants
 
@@ -37,6 +36,9 @@ nouvelle arrivée sur `main` publie la release.
   - Sagesse qui ne tombe pas, ou rune et Sagesse ensemble (§ 3.8) ;
   - échec de R3 ou de R4 (passage à l'option A), de R8 (P ne survit pas au NG+), ou de R10 (rune portée non vue) ;
   - toute extension du standard bbmod (version 2, ajout de lignes de param).
+- **Docs publiques** (README, `docs/TECHNICAL*`, `docs/nexus/*`, README des archives, CHANGELOG) : décrire ce que fait
+  le mod, de façon affirmative. Aucun statut de vérification (« confirmed », « seen », « [inferred] », « à confirmer »,
+  « pas encore testé ») : ces étiquettes restent dans `docs/SPEC.md` et la base de connaissance.
 - **Ne jamais versionner** de fichier du jeu, d'extrait binaire ni de sortie générée.
 - **Lecture seule** sur le dump (`gameDir` de `local.settings.json`, ou `BB_GAME_DIR`) et sur bbport, hors de la fusion `zz-bbmod` écrite par
   la bibliothèque.

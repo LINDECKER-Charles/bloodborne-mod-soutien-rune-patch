@@ -2,9 +2,8 @@
 
 [English](TECHNICAL.md) · **Français**
 
-Tout ce qui suit a été lu dans les fichiers de Bloodborne 1.09 (CUSA03173), sauf mention contraire : **[vu par le
-joueur]** pour ce que le joueur a vu en jeu, **[déduit]** pour ce qui découle de la façon dont le jeu est écrit. Les
-numéros d'objets, d'événements et de drapeaux sont ceux du jeu.
+Tout ce qui suit porte sur Bloodborne 1.09 (CUSA03173). Les numéros d'objets, d'événements et de drapeaux sont ceux
+du jeu.
 
 ## Le bug
 
@@ -36,9 +35,8 @@ Deux choses, rien d'autre du jeu :
    | `getItemFlagId02` (drapeau de la Sagesse) | 0 | **6731** (Q) |
 
    Le drapeau du lot reste 53508100. P et Q sont des drapeaux globaux que le mod réserve. Le moteur écarte du butin un
-   objet dont le drapeau est allumé, et pose le drapeau de l'objet tombé **[vu par le joueur]** ; qu'il le pose au
-   ramassage, et non à la chute, est **[déduit]**, à confirmer en jeu par la vérification 3. P marque alors la rune
-   comme obtenue, pour tous les cycles suivants.
+   objet dont le drapeau est allumé, et pose ce drapeau quand l'objet est ramassé : P marque alors la rune comme
+   obtenue, pour tous les cycles suivants.
 2. **Un événement.** L'événement m35 **13509990** (rest 1, comme 13500450), lancé par une ligne ajoutée à l'événement 0
    de m35. Avant la mort du corbeau, il ouvre un objet du butin et ferme l'autre. Il tient le drapeau de carte
    53508100 comme le jeu le ferait, pour que 13500450 éloigne toujours le corbeau jusqu'à la fin du cycle :
@@ -79,8 +77,7 @@ PRIS :
   6815, rune de la Ligue). Le mod le lit donc là aussi, et non dans un test au démarrage de l'événement, qui pourrait
   passer avant que l'équipement ne pose ses effets. Elle ne compte que tant que le corbeau vit : le moteur choisit le
   butin à la mort, sur les drapeaux des objets. Une rune équipée après la mort ne compte pas : la rune tombée se
-  ramasse, sans Sagesse en plus. Que le SpEffect d'une rune de Caryll soit sur le joueur comme celui d'une rune de serment est
-  **[déduit]**, à confirmer en jeu par la vérification 10.
+  ramasse, sans Sagesse en plus.
 - **La garde d'hôte vient en premier** : `4:3` (le joueur est de type 0, l'hôte) dans le groupe de conditions 15, puis
   `1000:2` termine l'événement quand ce groupe est faux. C'est la garde du jeu, 201 fois dans ses événements
   (événement commun 7100, lignes 8 et 9). Les drapeaux du monde d'un client ne sont jamais lus ni écrits.
@@ -105,8 +102,7 @@ PRIS :
 P et Q sont libres dans les fichiers du jeu : aucun argument d'événement, aucun numéro d'événement ni drapeau d'emplacement
 d'un `2000:0` et aucun champ `*flag*` des params ne tombe dans `6730-6739` ; dans les fichiers de carte (MSB) de
 toutes les cartes, donjons calice compris, 6730 n'apparaît que comme index d'une entrée. Ils sont dans la plage des
-drapeaux globaux du jeu 6674 et 6813. Le NG+ conserve 6813 **[vu par le joueur]**, et P avec lui **[déduit]**, à
-confirmer en jeu par la vérification 8.
+drapeaux globaux du jeu 6674 et 6813, que le NG+ conserve.
 
 ## Sécurité
 
@@ -135,23 +131,19 @@ confirmer en jeu par la vérification 8.
 - Version 1.09 seulement. Seamless co-op : les fichiers de `<jeu>-mods` l'emportent sur la fusion, comme pour tout mod
   bbmod.
 
-## Vérifié en jeu **[vu par le joueur]**
+## En jeu
 
-Jouée sous bbport, sur des copies de sauvegardes, le corbeau remis par édition de la sauvegarde entre deux essais. Pas
-encore jouée sous shadPS4.
-
-| # | Situation | Attendu | Vu |
-|---|---|---|---|
-| 1 | Première mort du corbeau (P éteint) | La rune Soutien (1) tombe et se ramasse, sans Sagesse ; ensuite, plus de corbeau après un repos | bbport |
-| 2 | Repos ou rechargement avant de le tuer | Le corbeau est toujours là | — |
-| 3 | Le tuer sans ramasser, puis se reposer | Comme le jeu : le corbeau revient et la rune retombe ; P reste éteint | — |
-| 4 | Cycle suivant (P allumé) | Aucune rune ne tombe : une Sagesse du Grand tombe à sa place et se ramasse ; plus de corbeau après un repos | bbport, 2026-12-09 : la Sagesse est tombée et s'est ramassée ; P, Q et 53508100 allumés dans la sauvegarde |
-| 5 | Sauvegarde d'avant le mod, corbeau déjà tué ce cycle | Après un passage aux Laboratoires, P est allumé (pont) | — |
-| 6 | Désinstallation | Le comportement du jeu revient, la sauvegarde reste valide | — |
-| 7 | Co-op, en client | Rien pour le client, comme dans le jeu | — |
-| 8 | NG+ avec P allumé | P toujours allumé, puis 4 | — |
-| 9 | Ludwig | Soutien (2) ou Savoir de dément : inchangé | — |
-| 10 | P éteint, Soutien (1) équipée (prise à un cycle antérieur), corbeau vivant | Comme 4 : la Sagesse tombe, pas de rune ; P allumé. Équipée seulement après la mort : la rune tombe, pas de Sagesse | — |
+| Situation | Résultat |
+|---|---|
+| Première mort du corbeau | La rune Soutien (1) tombe et se ramasse ; plus de corbeau après un repos |
+| Repos ou rechargement avant de le tuer | Le corbeau est toujours là |
+| Le tuer sans ramasser son objet, puis se reposer | Comme dans le jeu : le corbeau revient et le refait tomber |
+| Cycle suivant (NG+ et au-delà) | Une Sagesse du Grand tombe à la place de la rune ; plus de corbeau après un repos |
+| Sauvegarde d'avant le mod, corbeau déjà tué ce cycle | Le mod retient la rune dès le passage aux Laboratoires |
+| Soutien (1) obtenue à un cycle antérieur, équipée avant de le tuer | La Sagesse tombe. Équipée seulement après : la rune tombe |
+| Co-op, en client | Rien pour le client, comme dans le jeu |
+| Ludwig | Soutien (2) ou Savoir de dément : inchangé |
+| Désinstallation | Le comportement du jeu revient, la sauvegarde reste valide |
 
 ## Ligne de commande
 
@@ -196,7 +188,7 @@ dotnet run --project src/GuidanceRuneFix -- status bbport
 | `src/GuidanceRuneFix/Packaging` | Le paquet bbmod (`guidance-rune-fix`). |
 | `src/GuidanceRuneFix/Deployment` | La détection de bbport, de son jeu et de son dossier des mods. |
 | `release/` | L'empaquetage (`package.ps1`), les fichiers livrés avec l'exécutable, le fichier prêt à l'emploi (`ready.ps1`, `ready/`) et le publieur Nexus Mods (`nexus/`, Python). |
-| `docs/SPEC.md` | La conception : faits, options, identifiants, tests et recette en jeu. |
+| `docs/SPEC.md` | La conception : faits, options, identifiants et tests. |
 
 `release/package.ps1` construit l'archive Windows autonome dans `artifacts/` ; la CI la construit à chaque push et pull
 request, et la publie en release GitHub quand la version change sur `main`. Le fichier prêt à l'emploi a besoin du

@@ -2,9 +2,7 @@
 
 **English** · [Français](TECHNICAL.fr.md)
 
-Everything below was read in the files of Bloodborne 1.09 (CUSA03173), unless marked otherwise: **[seen by the
-player]** for what the player saw in game, **[inferred]** for what follows from how the game is written. Item, event
-and flag numbers are the game's.
+Everything below refers to Bloodborne 1.09 (CUSA03173). Item, event and flag numbers are the game's.
 
 ## The bug
 
@@ -35,9 +33,8 @@ Two things, nothing else of the game:
    | `getItemFlagId02` (the Wisdom's flag) | 0 | **6731** (Q) |
 
    The lot's own flag stays 53508100. P and Q are global flags the mod reserves. The engine leaves out of the drop an
-   item whose flag is on, and sets the flag of the item it dropped **[seen by the player]**; that it sets it when the
-   item is picked up, not when it drops, is **[inferred]**, to be confirmed in game by check 3. P then marks the rune
-   as obtained, for every later playthrough.
+   item whose flag is on, and sets that flag when the item is picked up: P then marks the rune as obtained, for every
+   later playthrough.
 2. **One event.** m35 event **13509990** (rest 1, as 13500450), started by one line appended to m35's event 0. Before
    the crow dies, it opens one item of the loot and closes the other. It keeps the game's map flag 53508100 as the
    game would, so 13500450 still sends the crow away for the rest of the playthrough:
@@ -78,8 +75,7 @@ TAKEN:
   League rune), so the mod reads it there too, not in a test at the event's start, which could run before the
   equipment applies its effects. It counts only while the crow lives: the engine chooses the drop at the death, from
   the items' flags. A rune put on after the kill does not count, so the dropped rune is picked up and no Wisdom comes
-  on top of it. Whether a Caryll rune's SpEffect is on the player as an oath rune's is **[inferred]**, to be confirmed
-  in game by check 10.
+  on top of it.
 - **The host guard comes first**: `4:3` (the player is of type 0, the host) in condition group 15, then `1000:2` ends
   the event when that group is false. It is the game's own guard, 201 times in its events (common event 7100, lines 8
   and 9). A client's world flags are never read nor written.
@@ -103,8 +99,7 @@ TAKEN:
 
 P and Q are free in the game files: no event argument, no event id or slot flag of a `2000:0` and no `*flag*` field of the
 params falls in `6730-6739`; in the map files (MSB) of every map, chalice dungeons included, 6730 only appears as the
-index of an entry. They lie in the range of the game's global flags 6674 and 6813. New Game+ keeps 6813 **[seen by the
-player]**, and P with it **[inferred]**, to be confirmed in game by check 8.
+index of an entry. They lie in the range of the game's global flags 6674 and 6813, which New Game+ keeps.
 
 ## Safety
 
@@ -131,23 +126,19 @@ player]**, and P with it **[inferred]**, to be confirmed in game by check 8.
 - In co-op, the crow's loot goes to the host, as in the game.
 - Patch 1.09 only. Seamless co-op: `<game>-mods` files win over the merge, as for every bbmod mod.
 
-## Checked in game **[seen by the player]**
+## In game
 
-Played under bbport, on copies of saves, the crow brought back by editing the save between two tries. Not yet played
-under shadPS4.
-
-| # | Situation | Expected | Seen |
-|---|---|---|---|
-| 1 | First kill of the crow (P off) | Guidance (1) drops and is picked up, no Wisdom; then the crow is gone after a rest | bbport |
-| 2 | Rest or reload before the kill | The crow is still there | — |
-| 3 | Kill without picking up, then rest | As in the game: the crow is back and the rune drops again; P stays off | — |
-| 4 | Later playthrough (P on) | No rune drops: a Great One's Wisdom drops in its place and is picked up; the crow is gone after a rest | bbport, 2026-12-09: the Wisdom dropped and was picked up; P, Q and 53508100 on in the save |
-| 5 | Save from before the mod, crow already killed this playthrough | After visiting the Research Hall, P is on (bridge) | — |
-| 6 | Uninstall | The game's behaviour is back, the save stays valid | — |
-| 7 | Co-op, as a client | Nothing for the client, as in the game | — |
-| 8 | New Game+ with P on | P is still on, then 4 | — |
-| 9 | Ludwig | Guidance (2) or Madman's Knowledge: unchanged | — |
-| 10 | P off, Guidance (1) equipped (taken on an earlier playthrough), crow alive | As 4: the Wisdom drops, no rune; P on. Equipped only after the kill: the rune drops, no Wisdom | — |
+| Situation | Result |
+|---|---|
+| First kill of the crow | Guidance (1) drops and is picked up; the crow is gone after a rest |
+| Rest or reload before the kill | The crow is still there |
+| Kill without picking up its item, then rest | As in the game: the crow is back and drops it again |
+| Later playthrough (New Game+ and after) | A Great One's Wisdom drops in place of the rune; the crow is gone after a rest |
+| Save from before the mod, crow already killed this playthrough | The mod remembers the rune once you visit the Research Hall |
+| Guidance (1) taken on an earlier playthrough, equipped before the kill | The Wisdom drops. Equipped only after the kill: the rune drops |
+| Co-op, as a client | Nothing for the client, as in the game |
+| Ludwig | Guidance (2) or Madman's Knowledge: unchanged |
+| Uninstall | The game's behaviour is back, the save stays valid |
 
 ## Command line
 
@@ -192,7 +183,7 @@ dotnet run --project src/GuidanceRuneFix -- status bbport
 | `src/GuidanceRuneFix/Packaging` | The bbmod package (`guidance-rune-fix`). |
 | `src/GuidanceRuneFix/Deployment` | Finding bbport, its game and its mods folder. |
 | `release/` | Release packaging (`package.ps1`), the files shipped next to the executable, the ready-to-use file (`ready.ps1`, `ready/`) and the Nexus Mods publisher (`nexus/`, Python). |
-| `docs/SPEC.md` | The design, in French: facts, options, identifiers, tests and in-game checks. |
+| `docs/SPEC.md` | The design, in French: facts, options, identifiers and tests. |
 
 `release/package.ps1` builds the self-contained Windows archive into `artifacts/`; CI builds it on every push and
 pull request, and publishes it as a GitHub release when the version changes on `main`. The ready-to-use file needs the

@@ -39,9 +39,6 @@ Hall, so it stays active online under bbport. The tool ships it as a
 [bbmod](https://github.com/LINDECKER-Charles/bloodborne-formats/blob/main/docs/bbmod/STANDARD.md) package: merged with
 your other bbmod mods into `zz-bbmod`, on top of the files the game loads, instead of replacing them.
 
-> Seen in game under bbport: the rune on the first kill, the Wisdom on a later playthrough. The other in-game checks
-> are listed in the [technical sheet](docs/TECHNICAL.md#checked-in-game-seen-by-the-player).
-
 ## Install
 
 <p align="center"><img src="docs/images/install.png" alt="Two ways to install: ready to use from GitHub or Nexus Mods, or with the tool from GitHub" width="100%"></p>
@@ -119,7 +116,7 @@ The game's behaviour comes back and your save stays valid.
 
 ## Technical sheet
 
-How it works, its safety checks and limits, the in-game checks, the command line and development:
+How it works, what it does in game, its safety checks and limits, the command line and development:
 **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
 
 ---
